@@ -1,0 +1,32 @@
+# Python bytecode and cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Downloaded PTB-XL dataset (kept locally; do not commit the large data files)
+data/
+
+# Jupyter and test/tool caches
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local environment settings and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Temporary or operating-system files
+*.part
+.DS_Store
+Thumbs.db
