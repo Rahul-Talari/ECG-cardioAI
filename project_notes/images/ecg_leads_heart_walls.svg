@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <clipPath id="heart">
+      <path d="M450,200 C450,160 400,130 360,130 C300,130 260,180 260,230 C260,310 340,370 450,440 C560,370 640,310 640,230 C640,180 600,130 540,130 C500,130 450,160 450,200 Z"/>
+    </clipPath>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1f6fd1"/></marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1e9e5a"/></marker>
+    <marker id="aOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#e07b00"/></marker>
+  </defs>
+
+  <rect width="900" height="560" fill="#ffffff"/>
+  <text x="450" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">12-lead ECG: which leads watch which wall of the heart</text>
+
+  <!-- Heart with coloured walls -->
+  <g clip-path="url(#heart)">
+    <rect x="250" y="120" width="400" height="330" fill="#e9e9e9"/>
+    <rect x="300" y="120" width="255" height="230" fill="#1f6fd1" opacity="0.75"/>
+    <rect x="555" y="120" width="95" height="230" fill="#1e9e5a" opacity="0.8"/>
+    <rect x="250" y="350" width="400" height="100" fill="#e07b00" opacity="0.8"/>
+  </g>
+  <path d="M450,200 C450,160 400,130 360,130 C300,130 260,180 260,230 C260,310 340,370 450,440 C560,370 640,310 640,230 C640,180 600,130 540,130 C500,130 450,160 450,200 Z" fill="none" stroke="#333" stroke-width="3"/>
+  <text x="428" y="255" text-anchor="middle" font-size="20" font-weight="bold" fill="#fff">FRONT</text>
+  <text x="598" y="255" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">LEFT</text>
+  <text x="598" y="273" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">SIDE</text>
+  <text x="450" y="390" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">BOTTOM</text>
+
+  <!-- Front wall box -->
+  <rect x="30" y="70" width="250" height="84" rx="10" fill="#e8f1fc" stroke="#1f6fd1" stroke-width="2.5"/>
+  <text x="155" y="102" text-anchor="middle" font-size="19" font-weight="bold" fill="#1f6fd1">Front wall</text>
+  <text x="155" y="132" text-anchor="middle" font-size="17" fill="#222">Leads V1, V2, V3, V4</text>
+  <line x1="280" y1="125" x2="375" y2="210" stroke="#1f6fd1" stroke-width="3" marker-end="url(#aBlue)"/>
+
+  <!-- Left side wall box -->
+  <rect x="660" y="160" width="220" height="84" rx="10" fill="#e6f6ed" stroke="#1e9e5a" stroke-width="2.5"/>
+  <text x="770" y="192" text-anchor="middle" font-size="19" font-weight="bold" fill="#1e9e5a">Left side wall</text>
+  <text x="770" y="222" text-anchor="middle" font-size="17" fill="#222">Leads I, aVL, V5, V6</text>
+  <line x1="660" y1="215" x2="625" y2="240" stroke="#1e9e5a" stroke-width="3" marker-end="url(#aGreen)"/>
+
+  <!-- Bottom wall box -->
+  <rect x="30" y="400" width="250" height="84" rx="10" fill="#fdf0e0" stroke="#e07b00" stroke-width="2.5"/>
+  <text x="155" y="432" text-anchor="middle" font-size="19" font-weight="bold" fill="#e07b00">Bottom wall</text>
+  <text x="155" y="462" text-anchor="middle" font-size="17" fill="#222">Leads II, III, aVF</text>
+  <line x1="280" y1="440" x2="400" y2="400" stroke="#e07b00" stroke-width="3" marker-end="url(#aOrange)"/>
+
+  <!-- Example box -->
+  <rect x="610" y="330" width="270" height="130" rx="10" fill="#fff7f7" stroke="#c62828" stroke-width="2"/>
+  <text x="745" y="360" text-anchor="middle" font-size="17" font-weight="bold" fill="#c62828">Example</text>
+  <text x="745" y="388" text-anchor="middle" font-size="15" fill="#222">Damage to the bottom wall</text>
+  <text x="745" y="412" text-anchor="middle" font-size="15" fill="#222">shows abnormal patterns in</text>
+  <text x="745" y="436" text-anchor="middle" font-size="15" font-weight="bold" fill="#222">II, III, aVF only</text>
+
+  <text x="450" y="525" text-anchor="middle" font-size="14" fill="#555">Simplified diagram, viewed from the front of the patient (the patient's left side is on the right of the picture).</text>
+  <text x="450" y="545" text-anchor="middle" font-size="14" fill="#555">Grey area: not covered by these lead groups (lead aVR views the heart from an unusual angle).</text>
+</svg>

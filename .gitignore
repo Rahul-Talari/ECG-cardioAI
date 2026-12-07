@@ -1,32 +1,13 @@
-# Python bytecode and cache files
+# Downloaded dataset (PTB-XL + PTB-XL+, about 0.8 GB) - re-create it with: python3 download_dataset.py
+data/*
+!data/README.md
+
+# Python caches and virtual environments
 __pycache__/
 *.py[cod]
-*$py.class
-
-# Virtual environments
 .venv/
-venv/
-env/
-
-# Downloaded PTB-XL dataset (kept locally; do not commit the large data files)
-data/
-
-# Jupyter and test/tool caches
 .ipynb_checkpoints/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-.coverage.*
-htmlcov/
-
-# Local environment settings and secrets
-.env
-.env.*
-!.env.example
-.streamlit/secrets.toml
-
-# Temporary or operating-system files
 *.part
-.DS_Store
-Thumbs.db
+
+# Trained models and results (kept in Google Drive)
+runs/
