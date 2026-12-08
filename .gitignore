@@ -7,3 +7,7 @@ __pycache__/
 
 # Trained models and results (kept in Google Drive)
 runs/
+
+# Dataset files (only the README is kept in git)
+data/*
+!data/README.md

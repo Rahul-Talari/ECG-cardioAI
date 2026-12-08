@@ -1,4 +1,13 @@
-"""Prepare the training data once: labelled table + one report image per ECG, packed in a zip."""
+"""Prepare the training data once.
+
+What this file makes (in one folder):
+    ecg_table.csv    one row per ECG: its class, train/val/test split and patient details
+    ecg_images/      one ECG report picture (PNG) per ECG
+    ecg_images.zip   the same pictures packed in one file, easy to copy to Google Drive
+
+At the start of each Colab session, `unpack_images` copies the zip to the Colab machine
+and unpacks it there, because reading thousands of small files straight from Drive is slow.
+"""
 
 import os
 import shutil
@@ -13,60 +22,85 @@ TABLE_FILE = "ecg_table.csv"
 IMAGES_ZIP = "ecg_images.zip"
 
 
-def _render_one(args):
-    record_path, out_path = args
-    if not Path(out_path).exists():
-        tmp = Path(str(out_path) + ".tmp.png")
-        render_record(record_path).save(tmp, optimize=True)
-        tmp.replace(out_path)
-    return out_path
-
-
 def prepare(raw_dir, work_dir, workers=None):
-    """raw_dir holds ptb-xl/ and ptb-xl-plus/ (from download_dataset.py).
+    """Build the table, draw all images and zip them.
 
-    Writes to work_dir: ecg_table.csv, ecg_images/ (PNG files) and ecg_images.zip.
-    Safe to re-run: images that already exist are kept.
+    raw_dir  : folder with ptb-xl/ and ptb-xl-plus/ (made by download_dataset.py)
+    work_dir : folder where the results are written
+    workers  : how many images to draw at the same time (default: up to 8)
+
+    Safe to run again: images that already exist are not drawn again.
     """
-    raw_dir, work_dir = Path(raw_dir), Path(work_dir)
+    raw_dir = Path(raw_dir)
+    work_dir = Path(work_dir)
     image_dir = work_dir / "ecg_images"
     image_dir.mkdir(parents=True, exist_ok=True)
 
+    # Step 1 – the table: which ECGs we use, their class and patient details.
     table = build_table(raw_dir / "ptb-xl", raw_dir / "ptb-xl-plus")
     table.to_csv(work_dir / TABLE_FILE)
     print(f"Table: {len(table):,} ECGs -> {work_dir / TABLE_FILE}")
 
-    jobs = [(raw_dir / "ptb-xl" / fn, image_path(image_dir, ecg_id))
-            for ecg_id, fn in table["filename"].items()]
-    todo = [j for j in jobs if not j[1].exists()]
-    print(f"Images: {len(jobs) - len(todo):,} already drawn, {len(todo):,} to draw ...")
-    workers = workers or min(8, os.cpu_count() or 2)
-    with ProcessPoolExecutor(workers) as pool:
-        for i, _ in enumerate(pool.map(_render_one, todo, chunksize=64), 1):
-            if i % 2000 == 0 or i == len(todo):
-                print(f"  {i:,}/{len(todo):,}")
+    # Step 2 – the images: one picture per ECG.
+    image_files = [image_path(image_dir, ecg_id) for ecg_id in table.index]
+    record_files = [raw_dir / "ptb-xl" / name for name in table["filename"]]
+    draw_images(record_files, image_files, workers)
 
-    zip_path = work_dir / IMAGES_ZIP
-    tmp_zip = Path(str(zip_path) + ".part")
-    with zipfile.ZipFile(tmp_zip, "w", zipfile.ZIP_STORED) as zf:  # PNGs are already compressed
-        for _, out in jobs:
-            zf.write(out, f"ecg_images/{out.name}")
-    tmp_zip.replace(zip_path)
-    print(f"Zip: {zip_path} ({zip_path.stat().st_size / 1e6:,.0f} MB)")
+    # Step 3 – the zip: all pictures in one file.
+    zip_images(image_files, work_dir / IMAGES_ZIP)
     return table
 
 
+def draw_images(record_files, image_files, workers=None):
+    """Draw a picture for every ECG recording that does not have one yet."""
+    to_draw = [(record, image)
+               for record, image in zip(record_files, image_files)
+               if not image.exists()]
+    print(f"Images: {len(image_files) - len(to_draw):,} already drawn, {len(to_draw):,} to draw ...")
+
+    # Draw several images at once (one per CPU core) to save time.
+    workers = workers or min(8, os.cpu_count() or 2)
+    with ProcessPoolExecutor(workers) as pool:
+        for done, _ in enumerate(pool.map(_draw_one, to_draw, chunksize=64), start=1):
+            if done % 2000 == 0 or done == len(to_draw):
+                print(f"  {done:,}/{len(to_draw):,}")
+
+
+def _draw_one(record_and_image):
+    """Draw one ECG picture. Written under a temporary name first, so a crash never leaves half a file."""
+    record_file, image_file = record_and_image
+    if not image_file.exists():
+        temp_file = Path(f"{image_file}.tmp.png")
+        render_record(record_file).save(temp_file, optimize=True)
+        temp_file.replace(image_file)
+
+
+def zip_images(image_files, zip_path):
+    """Pack all pictures into one zip file (no extra compression: PNGs are already compressed)."""
+    temp_zip = Path(f"{zip_path}.part")
+    with zipfile.ZipFile(temp_zip, "w", zipfile.ZIP_STORED) as zip_file:
+        for image_file in image_files:
+            zip_file.write(image_file, f"ecg_images/{image_file.name}")
+    temp_zip.replace(zip_path)
+    print(f"Zip: {zip_path} ({zip_path.stat().st_size / 1e6:,.0f} MB)")
+
+
 def unpack_images(prepared_dir, local_dir):
-    """Copy the images zip from Drive and unpack it on the fast local disk (start of each session)."""
-    prepared_dir, local_dir = Path(prepared_dir), Path(local_dir)
+    """Copy the images zip (e.g. from Google Drive) to a local folder and unpack it there.
+
+    Returns the folder with the images. Does nothing if they are already unpacked.
+    """
+    prepared_dir = Path(prepared_dir)
+    local_dir = Path(local_dir)
     image_dir = local_dir / "ecg_images"
-    if image_dir.exists() and any(image_dir.iterdir()):
+    already_unpacked = image_dir.exists() and any(image_dir.iterdir())
+    if already_unpacked:
         return image_dir
+
     local_dir.mkdir(parents=True, exist_ok=True)
     local_zip = local_dir / IMAGES_ZIP
     shutil.copy(prepared_dir / IMAGES_ZIP, local_zip)
-    with zipfile.ZipFile(local_zip) as zf:
-        zf.extractall(local_dir)
-    local_zip.unlink()
+    with zipfile.ZipFile(local_zip) as zip_file:
+        zip_file.extractall(local_dir)
+    local_zip.unlink()  # the zip is no longer needed once unpacked
     return image_dir
-
