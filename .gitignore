@@ -1,7 +1,3 @@
-# Downloaded dataset (PTB-XL + PTB-XL+, about 0.8 GB) - re-create it with: python3 download_dataset.py
-data/*
-!data/README.md
-
 # Python caches and virtual environments
 __pycache__/
 *.py[cod]

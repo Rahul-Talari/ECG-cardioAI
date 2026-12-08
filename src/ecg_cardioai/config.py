@@ -69,3 +69,13 @@ IMAGE_SIZE = (256, 512)    # model input (height, width); keeps the report's 1:2
 # ImageNet colour statistics (used by all pretrained models)
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
+
+# ----------------------------------------------------------------------------- training
+# Recommended settings per model (used by the notebooks and train_local.py).
+MODEL_SETTINGS = {
+    "baseline_cnn":    dict(epochs=30, batch_size=32, lr=1e-3, backbone_lr=1e-3, patience=8),
+    "squeezenet":      dict(epochs=25, batch_size=32, lr=1e-3, backbone_lr=2e-4, patience=6),
+    "alexnet":         dict(epochs=25, batch_size=32, lr=1e-3, backbone_lr=5e-5, patience=6),
+    "resnet18":        dict(epochs=25, batch_size=32, lr=1e-3, backbone_lr=1e-4, patience=6),
+    "efficientnet_b0": dict(epochs=25, batch_size=32, lr=1e-3, backbone_lr=3e-4, patience=6),
+}

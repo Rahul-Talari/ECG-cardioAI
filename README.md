@@ -26,7 +26,9 @@ ECG-cardioAI/
 ├── download_dataset.py    step 1: download the dataset (no extra packages needed)
 ├── data/                  dataset – not in git (see data/README.md)
 ├── notebooks/             00 data prep → 01–05 one notebook per model → 06 comparison
-├── src/ecg_cardioai/      shared code used by all notebooks (and later the app)
+├── src/ecg_cardioai/      shared code used by the notebooks, train_local.py and the app
+├── app/                   Streamlit app: ECG image + patient details → predicted class
+├── train_local.py         train all models on this computer, one by one
 ├── runs/                  trained models and results – created by training, not in git
 ├── project_notes/         planning notes: domain basics, model selection, training plan
 └── docs/                  Word report and Review-0 slides
@@ -62,7 +64,20 @@ jupyter notebook notebooks/                     # then run 00, 01-05, 06 as abov
 ```
 
 The notebooks detect they are not in Colab and use `data/prepared/` and `runs/` in this folder.
+Instead of the model notebooks you can also run `python train_local.py` (all models, one by one).
 Training on a CPU is slow (hours per model); an NVIDIA GPU is recommended.
+
+## Streamlit app
+
+```bash
+pip install streamlit
+streamlit run app/app.py          # opens http://localhost:8501
+```
+
+Choose a trained model, upload an ECG image (or load a test-set example) and enter the patient details –
+the app shows the predicted class with the confidence for all 4 classes. It reads trained models from `runs/`
+(set `ECG_RUNS_DIR` to use a copy of the `runs` folder downloaded from Google Drive).
+Research and education only – not a medical device.
 
 ---
 

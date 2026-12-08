@@ -1,0 +1,27 @@
+[server]
+address = "localhost"
+port = 8501
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# "viewer": hides developer options (Deploy) but keeps Settings, where the theme can be switched
+toolbarMode = "viewer"
+
+# Two themes: the app follows the computer's light/dark setting;
+# switch anytime with the menu (top right) -> Settings -> Theme.
+[theme.light]
+primaryColor = "#b5452f"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f7f9"
+textColor = "#1f2430"
+borderColor = "#e3e6ea"
+
+[theme.dark]
+primaryColor = "#e0694f"
+backgroundColor = "#0f1218"
+secondaryBackgroundColor = "#1a1f29"
+textColor = "#e6e8ec"
+borderColor = "#2c3340"

@@ -24,7 +24,7 @@ def load_run(run_dir, device=None):
     device = device or get_device()
     cfg = json.loads((run_dir / "config.json").read_text())
     model = FusionModel(cfg["model_name"], cfg["n_features"], pretrained=False)
-    state = torch.load(run_dir / "best_model.pt", map_location=device, weights_only=False)
+    state = torch.load(run_dir / "best_model.pt", map_location=device, weights_only=True)  # numbers only, no code
     model.load_state_dict(state["model"])
     model.to(device).eval()
     scaler_path = run_dir / "feature_scaler.json"

@@ -7,9 +7,12 @@ All model notebooks share the same structure, so they are written from one templ
 """
 
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent / "src"))
+from ecg_cardioai.config import MODEL_SETTINGS  # noqa: E402  (single source of the per-model settings)
 REPO = "Rahul-Talari/ECG-cardioAI"
 
 
@@ -48,11 +51,21 @@ SETUP = '''
 DRIVE_DIR = "/content/drive/MyDrive/ECG-cardioAI"   # project folder in your Google Drive
 REPO_URL = "https://github.com/Rahul-Talari/ECG-cardioAI.git"
 
+USE_DRIVE = True   # set to False if Google Drive cannot be mounted (e.g. some VS Code + Colab setups)
+
 import os, subprocess, sys
 IN_COLAB = "google.colab" in sys.modules
 if IN_COLAB:
-    from google.colab import drive
-    drive.mount("/content/drive")
+    if USE_DRIVE:
+        try:
+            from google.colab import drive
+            drive.mount("/content/drive")
+        except Exception as err:
+            USE_DRIVE = False
+            print(f"Google Drive could not be mounted ({err}).")
+    if not USE_DRIVE:  # fall back to the runtime's own disk - files are LOST when the runtime stops
+        DRIVE_DIR = "/content/ECG-cardioAI-files"
+        print("Using the runtime disk instead of Drive: download the runs/ folder before closing!")
     if os.path.exists(f"{DRIVE_DIR}/code/src"):        # option 1: code copied into Drive
         CODE_DIR = f"{DRIVE_DIR}/code"
     else:                                              # option 2: code from GitHub
@@ -79,6 +92,17 @@ LOAD_DATA = '''
 import pandas as pd
 from ecg_cardioai import config, labels
 from ecg_cardioai.prepare import TABLE_FILE, unpack_images
+
+if IN_COLAB and not os.path.exists(f"{PREPARED_DIR}/{TABLE_FILE}"):
+    # Prepared data not found (notebook 00 not run, or no Drive): prepare it now, ~5 minutes
+    import shutil
+    from ecg_cardioai.prepare import IMAGES_ZIP, prepare
+    print("Prepared data not found - downloading and preparing it now (about 5 minutes) ...")
+    subprocess.run([sys.executable, f"{CODE_DIR}/download_dataset.py", "--output", f"{LOCAL_DIR}/raw"], check=True)
+    prepare(f"{LOCAL_DIR}/raw", LOCAL_DIR)             # images go to the fast local disk
+    os.makedirs(PREPARED_DIR, exist_ok=True)
+    for name in [TABLE_FILE, IMAGES_ZIP]:              # keep a copy for the next session
+        shutil.copy(f"{LOCAL_DIR}/{name}", f"{PREPARED_DIR}/{name}")
 
 table = pd.read_csv(f"{PREPARED_DIR}/{TABLE_FILE}", index_col="ecg_id")
 IMAGE_DIR = unpack_images(PREPARED_DIR, LOCAL_DIR) if IN_COLAB else f"{PREPARED_DIR}/ecg_images"
@@ -203,7 +227,6 @@ MODELS = [
 It has no pretrained knowledge, so it shows what a simple model can learn from our ECG images alone.
 Required by the project slides.
 """,
-        "epochs": 30, "batch": 32, "lr": 1e-3, "backbone_lr": 1e-3, "patience": 8,
     },
     {
         "file": "02_squeezenet.ipynb", "key": "squeezenet", "title": "SqueezeNet 1.1",
@@ -213,7 +236,6 @@ Its "fire modules" first squeeze the channels with 1×1 filters and then expand 
 giving AlexNet-level accuracy with about 50× fewer parameters.
 Required by the project slides – supports the **low-cost hardware** point.
 """,
-        "epochs": 25, "batch": 32, "lr": 1e-3, "backbone_lr": 2e-4, "patience": 6,
     },
     {
         "file": "03_alexnet.ipynb", "key": "alexnet", "title": "AlexNet",
@@ -223,7 +245,6 @@ Required by the project slides – supports the **low-cost hardware** point.
 so it uses a small learning rate for the pretrained part.
 Required by the project slides – the classic reference model.
 """,
-        "epochs": 25, "batch": 32, "lr": 1e-3, "backbone_lr": 5e-5, "patience": 6,
     },
     {
         "file": "04_resnet18.ipynb", "key": "resnet18", "title": "ResNet-18",
@@ -232,7 +253,6 @@ Required by the project slides – the classic reference model.
 Its "skip connections" let the signal jump over layers, which makes deeper networks easy to train.
 Recommended model – usually much more accurate than AlexNet while being 5× smaller.
 """,
-        "epochs": 25, "batch": 32, "lr": 1e-3, "backbone_lr": 1e-4, "patience": 6,
     },
     {
         "file": "05_efficientnet_b0.ipynb", "key": "efficientnet_b0", "title": "EfficientNet-B0",
@@ -241,12 +261,13 @@ Recommended model – usually much more accurate than AlexNet while being 5× sm
 It balances network depth, width and image resolution together, giving top accuracy for its size.
 Recommended model – strengthens the **modest hardware** argument.
 """,
-        "epochs": 25, "batch": 32, "lr": 1e-3, "backbone_lr": 3e-4, "patience": 6,
     },
 ]
 
 
 def model_notebook(m):
+    m = {**m, **MODEL_SETTINGS[m["key"]]}
+    m["batch"] = m["batch_size"]
     return [
         md(f"""
 # {m["file"][:2]} – {m["title"]}

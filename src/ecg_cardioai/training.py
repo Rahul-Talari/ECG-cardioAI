@@ -13,6 +13,7 @@ from sklearn.metrics import f1_score
 from torch import nn
 
 from . import config
+from .config import MODEL_SETTINGS  # noqa: F401  (re-exported for notebooks/scripts)
 from .data import class_weights, make_loaders
 from .models import FusionModel
 
@@ -46,6 +47,15 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
 
 
+def use_mixed_precision(device):
+    """Half precision (float16) is only faster on GPUs with Tensor Cores (e.g. Colab T4).
+    GTX 16xx cards have none, so there it is ~3x slower and normal precision is used."""
+    if device.type != "cuda":
+        return False
+    major, _ = torch.cuda.get_device_capability(device)
+    return major >= 7 and "GTX 16" not in torch.cuda.get_device_name(device)
+
+
 def get_device():
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -54,7 +64,7 @@ def run_epoch(model, loader, device, criterion, optimizer=None, scaler=None):
     """One pass over the data. Trains if an optimizer is given. Returns (loss, labels, probabilities)."""
     training = optimizer is not None
     model.train(training)
-    use_amp = device.type == "cuda"
+    use_amp = use_mixed_precision(device)
     total_loss, all_labels, all_probs = 0.0, [], []
     with torch.set_grad_enabled(training):
         for images, features, labels in loader:
@@ -102,7 +112,8 @@ def train(cfg, table, image_dir, runs_dir):
     backbone_lr = cfg.backbone_lr if pretrained else cfg.lr  # from-scratch model: one learning rate
     optimizer = torch.optim.AdamW(model.parameter_groups(cfg.lr, backbone_lr), weight_decay=cfg.weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=cfg.epochs)
-    grad_scaler = torch.amp.GradScaler(device.type, enabled=device.type == "cuda")
+    torch.backends.cudnn.benchmark = True  # pick the fastest convolution method for our fixed image size
+    grad_scaler = torch.amp.GradScaler(device.type, enabled=use_mixed_precision(device))
     criterion = nn.CrossEntropyLoss(weight=class_weights(table).to(device))
 
     start_epoch, best_f1, bad_epochs, history = 1, -1.0, 0, []
