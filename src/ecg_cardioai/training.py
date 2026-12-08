@@ -123,7 +123,10 @@ def train(cfg, table, image_dir, runs_dir):
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         scheduler.load_state_dict(state["scheduler"])
-        grad_scaler.load_state_dict(state["grad_scaler"])
+        # The saved scaler is empty if mixed precision was off when it was saved (e.g. trained on
+        # the laptop GPU, resumed on Colab). Then just start the scaler fresh instead.
+        if state["grad_scaler"]:
+            grad_scaler.load_state_dict(state["grad_scaler"])
         start_epoch, best_f1 = state["epoch"] + 1, state["best_f1"]
         bad_epochs, history = state["bad_epochs"], state["history"]
         print(f"Resuming {cfg.run_name} from epoch {start_epoch} (best val macro F1 so far {best_f1:.3f})")
