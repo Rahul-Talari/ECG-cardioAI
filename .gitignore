@@ -12,3 +12,4 @@ runs/
 # data/prepared/ecg_images/), and data/raw/ holds old, unused files from the dropped dataset.
 data/prepared/ecg_images.zip
 data/raw/
+drive_upload/

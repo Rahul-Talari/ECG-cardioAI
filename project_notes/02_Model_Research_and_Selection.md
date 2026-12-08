@@ -85,12 +85,13 @@
 
 | Decision | Models | Reason |
 |---|---|---|
-| ✅ **Must train** | Baseline CNN, AlexNet, SqueezeNet | Required by the project slides, so kept even where they don't fully fit the rules: AlexNet is large (61M), Baseline CNN is not pretrained |
-| ✅ **Recommended** | ResNet-18, EfficientNet-B0 | Pass all 3 rules; modern, accurate and light |
+| ✅ **Train** | Baseline CNN | Built from scratch; shows what a simple model can learn from our images alone |
+| ✅ **Train** | ResNet-18, EfficientNet-B0 | Pass all 3 rules; modern, accurate and light – the strongest choices |
 | 📊 **Comparison baseline** | Patient details only (Logistic Regression) | Not an image model (rule 3), but shows how much the ECG image adds |
-| 🟡 **Optional** | MobileNetV2 / V3, ShuffleNetV2 | Pass all 3 rules, but SqueezeNet and EfficientNet-B0 already cover the "light model" point |
+| 🟡 **Optional** | MobileNetV2 / V3, ShuffleNetV2 | Pass all 3 rules, but EfficientNet-B0 already covers the "light model" point |
 | 🟡 **Optional** | DenseNet-121 | Passes rules 2 and 3; uses a lot of GPU memory (rule 1) |
 | 🟡 **Optional** | Deep features + SVM / KNN / Random Forest | Idea from the Word report; can be tried later on features from the trained models |
+| ❌ **Dropped** | AlexNet, SqueezeNet | Were in the Review-0 slides; dropped to keep 3 models. AlexNet is large (61M) and older; SqueezeNet is tiny but less accurate – ResNet-18 and EfficientNet-B0 do both jobs better |
 | ❌ **Dropped** | VGG-16 | Fails rules 1 and 2: very large (138M), overfits on our data size |
 | ❌ **Dropped** | Inception-v3 | Fails rule 1: needs larger 299 px images, slower to train |
 | ❌ **Dropped** | GoogLeNet | Passes the rules, but older and no gain over ResNet-18 |
@@ -98,14 +99,14 @@
 | ❌ **Dropped** | ResNet-50 | Fails rule 2: more overfitting risk, no real gain over ResNet-18 with this little data |
 | ❌ **Out of scope** | 1D CNN / ResNet1D / InceptionTime | Fail rule 3: use the raw signal, not ECG images |
 
-**Order of work:** Baseline CNN → SqueezeNet → AlexNet → ResNet-18 → EfficientNet-B0
+**Order of work:** Baseline CNN → ResNet-18 → EfficientNet-B0
 (start simple and fast, so any data or code problem shows up early)
 
 **Each selected model is trained twice:**
 - **Version A** – image only
 - **Version B** – image + patient details
 
-5 models × 2 versions = **10 training runs**.
+3 models × 2 versions = **6 training runs**.
 
 [↑ Back to index](#index)
 
@@ -140,6 +141,6 @@
 ---
 
 ## Summary
-15+ candidate models were reviewed against 3 rules; we train the 3 required models (CNN, AlexNet, SqueezeNet) plus 2 modern ones (ResNet-18, EfficientNet-B0), each with and without patient details, on Google Colab.
+15+ candidate models were reviewed against 3 rules; we train 3 models – a Baseline CNN built from scratch plus the 2 strongest modern ones (ResNet-18, EfficientNet-B0) – each with and without patient details, on Google Colab.
 
 [↑ Back to index](#index)

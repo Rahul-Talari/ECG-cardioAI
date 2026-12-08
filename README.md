@@ -12,7 +12,7 @@ An AI model looks at a **12-lead ECG image** together with basic **patient detai
 | **NP** | Normal Person |
 
 **Dataset:** PTB-XL v1.0.3 + PTB-XL+ v1.0.1 (PhysioNet, free, CC BY 4.0) – 10,336 ECGs used.
-**Models:** Baseline CNN, SqueezeNet, AlexNet, ResNet-18, EfficientNet-B0 – each trained twice:
+**Models:** Baseline CNN, ResNet-18, EfficientNet-B0 – each trained twice:
 **A** = image only, **B** = image + patient details (to show whether the details help).
 **Training:** Google Colab (free T4 GPU).
 
@@ -25,7 +25,7 @@ ECG-cardioAI/
 ├── README.md              this file
 ├── download_dataset.py    step 1: download the dataset (no extra packages needed)
 ├── data/                  dataset – not in git (see data/README.md)
-├── notebooks/             00 data prep → 01–05 one notebook per model → 06 comparison
+├── notebooks/             00 data prep → 01–03 one notebook per model → 04 comparison
 ├── src/ecg_cardioai/      shared code used by the notebooks, train_local.py and the app
 ├── app/                   Streamlit app: ECG image + patient details → predicted class
 ├── train_local.py         train all models on this computer, one by one
@@ -41,26 +41,24 @@ ECG-cardioAI/
 1. Open [Colab](https://colab.research.google.com) → **File → Open notebook → GitHub** → `Rahul-Talari/ECG-cardioAI`.
 2. Run **`00_data_preparation.ipynb`** once (no GPU needed, ~5 min). It downloads the data, labels it,
    draws the ECG images and saves them to Google Drive (`MyDrive/ECG-cardioAI/prepared/`).
-3. Run the model notebooks **`01` – `05`** with **Runtime → Change runtime type → T4 GPU**.
+3. Run the model notebooks **`01` – `03`** with **Runtime → Change runtime type → T4 GPU**.
    Progress is saved to Drive every epoch – if Colab disconnects, run all cells again to continue.
-4. Run **`06_model_comparison.ipynb`** to compare all models.
+4. Run **`04_model_comparison.ipynb`** to compare all models.
 
 | Notebook | What it does |
 |---|---|
 | `00_data_preparation` | Download, labels, split, patient details, ECG images |
 | `01_baseline_cnn` | Small CNN trained from scratch |
-| `02_squeezenet` | Tiny pretrained CNN (low-cost hardware) |
-| `03_alexnet` | Classic pretrained CNN |
-| `04_resnet18` | Modern standard pretrained CNN |
-| `05_efficientnet_b0` | Accurate and light pretrained CNN |
-| `06_model_comparison` | All results side by side + patient-details-only baseline |
+| `02_resnet18` | Modern standard pretrained CNN |
+| `03_efficientnet_b0` | Accurate and light pretrained CNN |
+| `04_model_comparison` | All results side by side + patient-details-only baseline |
 
 ## How to run (on a laptop)
 
 ```bash
 python3 download_dataset.py                     # dataset into ./data
 pip install torch torchvision pandas scikit-learn matplotlib pillow jupyter
-jupyter notebook notebooks/                     # then run 00, 01-05, 06 as above
+jupyter notebook notebooks/                     # then run 00, 01-03, 04 as above
 ```
 
 The notebooks detect they are not in Colab and use `data/prepared/` and `runs/` in this folder.

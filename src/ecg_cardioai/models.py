@@ -11,11 +11,10 @@ from torchvision import models as tv
 
 from . import config
 
-MODEL_NAMES = ["baseline_cnn", "squeezenet", "alexnet", "resnet18", "efficientnet_b0"]
+# The 3 image models we train (in this order).
+MODEL_NAMES = ["baseline_cnn", "resnet18", "efficientnet_b0"]
 DISPLAY_NAMES = {
     "baseline_cnn": "Baseline CNN",
-    "squeezenet": "SqueezeNet 1.1",
-    "alexnet": "AlexNet",
     "resnet18": "ResNet-18",
     "efficientnet_b0": "EfficientNet-B0",
 }
@@ -48,13 +47,6 @@ def build_backbone(name, pretrained=True):
     if name == "baseline_cnn":
         net = BaselineCNN()
         return net, net.out_features
-    if name == "alexnet":
-        net = tv.alexnet(weights=tv.AlexNet_Weights.DEFAULT if pretrained else None)
-        net.classifier[6] = nn.Identity()  # keep the 4096 features, drop the ImageNet output
-        return net, 4096
-    if name == "squeezenet":
-        net = tv.squeezenet1_1(weights=tv.SqueezeNet1_1_Weights.DEFAULT if pretrained else None)
-        return nn.Sequential(net.features, nn.AdaptiveAvgPool2d(1), nn.Flatten()), 512
     if name == "resnet18":
         net = tv.resnet18(weights=tv.ResNet18_Weights.DEFAULT if pretrained else None)
         net.fc = nn.Identity()

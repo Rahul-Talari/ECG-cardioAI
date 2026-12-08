@@ -212,7 +212,7 @@ plt.tight_layout()
 - `ecg_table.csv` – one row per ECG: class, split, patient details
 - `ecg_images.zip` – all report images (about 100 MB)
 
-Next: open the model notebooks `01` – `05`.
+Next: open the model notebooks `01` – `03`.
 """),
 ]
 
@@ -229,33 +229,15 @@ Required by the project slides.
 """,
     },
     {
-        "file": "02_squeezenet.ipynb", "key": "squeezenet", "title": "SqueezeNet 1.1",
-        "about": """
-**SqueezeNet 1.1** – a tiny pretrained CNN (~0.8M parameters, about 3 MB).
-Its "fire modules" first squeeze the channels with 1×1 filters and then expand them again,
-giving AlexNet-level accuracy with about 50× fewer parameters.
-Required by the project slides – supports the **low-cost hardware** point.
-""",
-    },
-    {
-        "file": "03_alexnet.ipynb", "key": "alexnet", "title": "AlexNet",
-        "about": """
-**AlexNet** (2012) – the first famous deep CNN, pretrained on ImageNet (~57M parameters).
-5 convolution layers and 3 large fully connected layers. It is large for our data size,
-so it uses a small learning rate for the pretrained part.
-Required by the project slides – the classic reference model.
-""",
-    },
-    {
-        "file": "04_resnet18.ipynb", "key": "resnet18", "title": "ResNet-18",
+        "file": "02_resnet18.ipynb", "key": "resnet18", "title": "ResNet-18",
         "about": """
 **ResNet-18** – a modern standard CNN, pretrained on ImageNet (~11M parameters).
 Its "skip connections" let the signal jump over layers, which makes deeper networks easy to train.
-Recommended model – usually much more accurate than AlexNet while being 5× smaller.
+A strong, reliable all-rounder – the modern standard for transfer learning.
 """,
     },
     {
-        "file": "05_efficientnet_b0.ipynb", "key": "efficientnet_b0", "title": "EfficientNet-B0",
+        "file": "03_efficientnet_b0.ipynb", "key": "efficientnet_b0", "title": "EfficientNet-B0",
         "about": """
 **EfficientNet-B0** – an accurate and light pretrained CNN (~4M parameters).
 It balances network depth, width and image resolution together, giving top accuracy for its size.
@@ -365,7 +347,7 @@ print(f"Patient details {change} macro F1: A = {a:.3f}  ->  B = {b:.3f}  ({b - a
         md("""
 **Saved in Drive** (`ECG-cardioAI/runs/`): one folder per version with the best model weights,
 training history, settings, feature scaler (version B) and test scores. The comparison notebook
-`06` and the Streamlit app read them from there.
+`04` and the Streamlit app read them from there.
 """),
     ]
 
@@ -374,14 +356,14 @@ training history, settings, feature scaler (version B) and test scores. The comp
 
 COMPARISON = [
     md(f"""
-# 06 – Model Comparison
-{colab_badge("06_model_comparison.ipynb")}
+# 04 – Model Comparison
+{colab_badge("04_model_comparison.ipynb")}
 
 Compares every trained model side by side on the same test set:
-- 5 image models × 2 versions (A: image only, B: image + patient details)
+- 3 image models × 2 versions (A: image only, B: image + patient details)
 - 1 extra baseline: **patient details only** (logistic regression, no image) – shows how much the ECG image adds
 
-Run it after the model notebooks `01` – `05` (it shows whatever has finished so far). No GPU needed.
+Run it after the model notebooks `01` – `03` (it shows whatever has finished so far). No GPU needed.
 """),
     md("## 1. Setup"),
     code(SETUP),
@@ -470,4 +452,4 @@ if __name__ == "__main__":
     save("00_data_preparation.ipynb", DATA_PREP)
     for m in MODELS:
         save(m["file"], model_notebook(m))
-    save("06_model_comparison.ipynb", COMPARISON)
+    save("04_model_comparison.ipynb", COMPARISON)

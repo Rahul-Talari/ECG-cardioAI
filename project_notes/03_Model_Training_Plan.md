@@ -27,7 +27,7 @@
 ## 1. Model Architecture – Multimodal Fusion
 
 ```
-ECG image  ---> Image model (CNN / AlexNet / SqueezeNet ...) ---+
+ECG image  ---> Image model (CNN / ResNet / EfficientNet) -------+
                                                                 +--> Combine --> AH / MI / HMI / NP
 Patient details ---> Small network -----------------------------+
 (age, sex, height, weight, heart rate, intervals)
@@ -45,11 +45,11 @@ Patient details ---> Small network -----------------------------+
 
 | Model | Type | Size | Why include it |
 |---|---|---|---|
-| Baseline CNN | Built from scratch | ~0.4M parameters | Required (slides). Shows what a simple model can do |
-| AlexNet | Pretrained (transfer learning) | ~61M parameters | Required (slides). Classic older model |
-| SqueezeNet | Pretrained (transfer learning) | ~1.2M parameters | Required (slides). Tiny – supports the "low-cost hardware" point |
-| ResNet-18 | Pretrained (recommended) | ~11.7M parameters | Modern standard, usually much more accurate than AlexNet |
-| EfficientNet-B0 | Pretrained (recommended) | ~5.3M parameters | Accurate and light – strengthens the "modest hardware" argument |
+| Baseline CNN | Built from scratch | ~0.4M parameters | Shows what a simple model can do |
+| ResNet-18 | Pretrained (transfer learning) | ~11.7M parameters | Modern standard, strong and reliable |
+| EfficientNet-B0 | Pretrained (transfer learning) | ~5.3M parameters | Accurate and light – strengthens the "modest hardware" argument |
+
+> AlexNet and SqueezeNet (in the Review-0 slides) were dropped to keep 3 models – see [02_Model_Research_and_Selection.md](02_Model_Research_and_Selection.md).
 
 > **Pretrained** = the model already learned general image features from millions of photos (ImageNet); we adapt it to ECG images.
 

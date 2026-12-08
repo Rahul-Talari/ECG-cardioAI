@@ -148,7 +148,7 @@ head_r.markdown("<div class='disclaimer'>⚠️ Research and education project o
 
 runs = find_runs()
 if not runs:
-    st.error(f"No trained models found in `{RUNS_DIR}`. Train a model first (notebooks 01–05 or "
+    st.error(f"No trained models found in `{RUNS_DIR}`. Train a model first (notebooks 01–03 or "
              "`train_local.py`), or set `ECG_RUNS_DIR` to a folder with trained runs.")
     st.stop()
 table = get_table()

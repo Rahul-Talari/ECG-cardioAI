@@ -4,8 +4,8 @@
 Uses the same code and settings as the Colab notebooks. Needs the prepared data
 (data/prepared/, made by notebook 00) and PyTorch; an NVIDIA GPU is strongly recommended.
 
-    python train_local.py                          # all 5 models, in the planned order
-    python train_local.py resnet18 alexnet         # only these models
+    python train_local.py                          # all 3 models, in the planned order
+    python train_local.py resnet18 efficientnet_b0 # only these models
     python train_local.py --batch-size 16 efficientnet_b0   # smaller batches if GPU memory runs out
 
 Results go to runs/ (one folder per model version). Safe to stop and re-run: finished runs

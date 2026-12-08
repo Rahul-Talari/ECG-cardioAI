@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Project** | Multimodal Deep Learning for Multi-Class Cardiovascular Abnormality Classification Using ECG Images and Patient Attributes |
-| **Purpose** | Explain, in simple terms, how our 5 models look at an ECG image, how they use the patient details, and how we measure them |
+| **Purpose** | Explain, in simple terms, how our 3 models look at an ECG image, how they use the patient details, and how we measure them |
 | **Reader** | Anyone – technical words are explained the first time they appear |
 
 ---
@@ -16,13 +16,11 @@
   - [2.2 Layers – From Simple to Complex Patterns](#22-layers--from-simple-to-complex-patterns)
   - [2.3 The Building Blocks](#23-the-building-blocks)
 - [3. Pretrained Models (Transfer Learning)](#3-pretrained-models-transfer-learning)
-- [4. Our 5 Image Models](#4-our-5-image-models)
+- [4. Our 3 Image Models](#4-our-3-image-models)
   - [4.1 Baseline CNN](#41-baseline-cnn)
-  - [4.2 SqueezeNet 1.1](#42-squeezenet-11)
-  - [4.3 AlexNet](#43-alexnet)
-  - [4.4 ResNet-18](#44-resnet-18)
-  - [4.5 EfficientNet-B0](#45-efficientnet-b0)
-  - [4.6 Side by Side](#46-side-by-side)
+  - [4.2 ResNet-18](#42-resnet-18)
+  - [4.3 EfficientNet-B0](#43-efficientnet-b0)
+  - [4.4 Side by Side](#44-side-by-side)
 - [5. Adding the Patient Details (Fusion)](#5-adding-the-patient-details-fusion)
 - [6. How a Model Learns (Training)](#6-how-a-model-learns-training)
 - [7. How We Measure the Models](#7-how-we-measure-the-models)
@@ -52,7 +50,7 @@ and it slowly adjusts itself until its answers match.
 
 ## 2. How a CNN Looks at an Image
 
-All 5 models are **CNNs** (Convolutional Neural Networks) – the standard type of model for images.
+All 3 models are **CNNs** (Convolutional Neural Networks) – the standard type of model for images.
 
 ### 2.1 Filters – Small Pattern Detectors
 
@@ -110,13 +108,13 @@ Training a large model from zero needs millions of images. We have ~8,400 traini
 
 > Like a trained photographer learning to read ECGs: they don't need to learn what a line is, only what the lines mean.
 
-4 of our 5 models are pretrained. The **Baseline CNN** is trained from zero, to show the difference.
+2 of our 3 models are pretrained. The **Baseline CNN** is trained from zero, to show the difference.
 
 [↑ Back to index](#index)
 
 ---
 
-## 4. Our 5 Image Models
+## 4. Our 3 Image Models
 
 ### 4.1 Baseline CNN
 
@@ -129,36 +127,9 @@ Training a large model from zero needs millions of images. We have ~8,400 traini
 
 - 4 blocks; each block doubles the number of filters and halves the image size.
 - ~0.4 million parameters (the numbers the model learns).
-- **Why include it:** required by the slides; shows what a simple model achieves without pretrained knowledge.
+- **Why include it:** shows what a simple model achieves without pretrained knowledge.
 
-### 4.2 SqueezeNet 1.1
-
-**Idea:** get good accuracy with as few parameters as possible.
-
-Its building block is the **fire module**:
-
-```
- input ─► SQUEEZE: few 1×1 filters (shrink) ─► EXPAND: 1×1 filters + 3×3 filters (side by side) ─► output
-```
-
-- The "squeeze" step first reduces the number of channels, so the expensive 3×3 filters have less work to do.
-- ~0.8 million parameters (about 3 MB) – roughly **50× smaller than AlexNet** with similar ImageNet accuracy.
-- **Why include it:** required by the slides; supports the **low-cost hardware** point (could run on a phone or small device).
-
-### 4.3 AlexNet
-
-**Idea:** the model that started the deep-learning era (won the ImageNet competition in 2012).
-
-```
- image ─► 5 convolution layers (large filters: 11×11, 5×5, then 3×3) ─► 3 big fully connected layers ─► 4,096 numbers
-```
-
-- First famous use of ReLU, dropout and GPU training.
-- ~57 million parameters – most of them in the 3 fully connected layers.
-- Large for our data, so it risks memorising; we use a very small learning rate for its pretrained part.
-- **Why include it:** required by the slides; the classic reference that newer models are compared against.
-
-### 4.4 ResNet-18
+### 4.2 ResNet-18
 
 **Idea:** very deep networks are hard to train because the learning signal fades as it passes back through many layers.
 ResNet adds **skip connections** (shortcuts):
@@ -171,9 +142,9 @@ ResNet adds **skip connections** (shortcuts):
 
 - Each block only has to learn the **change** to make, not everything from scratch; the shortcut keeps information flowing.
 - 18 layers, ~11 million parameters.
-- **Why include it:** modern standard, very reliable; usually much more accurate than AlexNet while 5× smaller.
+- **Why include it:** modern standard, very reliable and accurate.
 
-### 4.5 EfficientNet-B0
+### 4.3 EfficientNet-B0
 
 **Idea:** carefully **balance** three things – how deep the network is, how wide (how many filters), and the image resolution –
 instead of just making one of them bigger.
@@ -186,15 +157,15 @@ Its building block (**MBConv**) uses tricks to save computation:
 - ~4 million parameters.
 - **Why include it:** best accuracy for its size; strengthens the **modest hardware** argument.
 
-### 4.6 Side by Side
+### 4.4 Side by Side
 
 | Model | Year | Pretrained | Parameters (as used) | Key idea | Role in project |
 |---|---|---|---|---|---|
-| Baseline CNN | – | No | 0.4M | Simple stacked blocks | Required – simple reference |
-| SqueezeNet 1.1 | 2016 | Yes | 0.8M | Fire modules (squeeze → expand) | Required – tiny, low-cost |
-| AlexNet | 2012 | Yes | 57M | First deep CNN | Required – classic reference |
-| ResNet-18 | 2015 | Yes | 11M | Skip connections | Recommended – modern standard |
-| EfficientNet-B0 | 2019 | Yes | 4M | Balanced scaling, MBConv | Recommended – accurate and light |
+| Baseline CNN | – | No | 0.4M | Simple stacked blocks | Simple reference (from scratch) |
+| ResNet-18 | 2015 | Yes | 11M | Skip connections | Modern standard |
+| EfficientNet-B0 | 2019 | Yes | 4M | Balanced scaling, MBConv | Accurate and light |
+
+> AlexNet and SqueezeNet (in the Review-0 slides) were dropped to keep 3 models.
 
 > Parameter counts are without the original 1,000-class ImageNet output, which we replace.
 
@@ -295,7 +266,7 @@ everything else shows which classes get mixed up (we expect MI ↔ HMI the most)
 
 ## Summary
 Each model slides learned filters over the ECG image to find wave patterns, from simple lines to full heart-attack signs;
-version B also reads the patient details and joins both in one decision. Four models start from ImageNet knowledge,
+version B also reads the patient details and joins both in one decision. Two models start from ImageNet knowledge,
 the Baseline CNN starts from zero, and all are judged mainly by macro F1 on unseen patients.
 
 [↑ Back to index](#index)

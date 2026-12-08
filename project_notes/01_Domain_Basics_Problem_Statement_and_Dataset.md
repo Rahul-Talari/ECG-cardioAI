@@ -171,7 +171,7 @@ Both are the same disease at different times. On an ECG an old scar and a fresh 
 - **Problem:** Several heart conditions look similar on an ECG – especially a heart attack happening now (MI) and an old, healed heart attack (HMI). Judging from the ECG image alone, without basic patient information, can lead to mistakes.
 - **Objective:** Build and compare deep learning models that take a **12-lead ECG image together with basic patient details** and classify the patient into one of **4 classes**: AH, MI, HMI or NP.
 - **Scope:**
-  - Models: Baseline CNN, AlexNet, SqueezeNet (+ ResNet-18, EfficientNet-B0) – see [02_Model_Research_and_Selection.md](02_Model_Research_and_Selection.md)
+  - Models: Baseline CNN, ResNet-18, EfficientNet-B0 – see [02_Model_Research_and_Selection.md](02_Model_Research_and_Selection.md)
   - Each model trained **with and without** patient details, to measure how much the details help
   - Evaluation: accuracy, precision, recall, F1-score, confusion matrix, model size and speed
   - Delivered as training notebooks (Google Colab) + a Streamlit app
@@ -269,6 +269,6 @@ Sources checked: Mendeley Data, PhysioNet, Kaggle, UCI, Zenodo, Figshare, recent
 [↑ Back to index](#index)
 
 ### 2.7 Models
-Baseline CNN, AlexNet, SqueezeNet (required) + ResNet-18, EfficientNet-B0 (recommended) – full research and selection in [02_Model_Research_and_Selection.md](02_Model_Research_and_Selection.md), training plan in [03_Model_Training_Plan.md](03_Model_Training_Plan.md).
+Baseline CNN, ResNet-18, EfficientNet-B0 (AlexNet and SqueezeNet dropped to keep 3 models) – full research and selection in [02_Model_Research_and_Selection.md](02_Model_Research_and_Selection.md), training plan in [03_Model_Training_Plan.md](03_Model_Training_Plan.md).
 
 [↑ Back to index](#index)
