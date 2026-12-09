@@ -1,7 +1,8 @@
-# Data Folder
+# Dataset Folder
 
-This folder holds the dataset used in the project. The data files are **not stored in git**
-(they are too big); only this README is. You can re-create everything with two commands.
+This folder holds the dataset used in the project. It is stored in git, except
+`prepared/ecg_images.zip` (over GitHub's 100 MB limit; the same images are in `prepared/ecg_images/`).
+You can also re-create everything with two commands.
 
 ---
 
@@ -11,7 +12,7 @@ This folder holds the dataset used in the project. The data files are **not stor
 python3 download_dataset.py          # 1. download PTB-XL + PTB-XL+  (~0.8 GB, 2–3 min)
 ```
 
-Then run the notebook `notebooks/00_data_preparation.ipynb` (step 2: labels + images, ~1 min).
+Then run the notebook `project_trained_notebooks/00_data_preparation.ipynb` (step 2: labels + images, ~1 min).
 
 - No account or payment needed – both datasets are **free and open** (PhysioNet, CC BY 4.0).
 - Every file is checked against PhysioNet's official checksums.
@@ -22,7 +23,7 @@ Then run the notebook `notebooks/00_data_preparation.ipynb` (step 2: labels + im
 ## What is inside
 
 ```
-data/
+dataset/
 ├── ptb-xl/                  raw ECG data (from PhysioNet)
 │   ├── ptbxl_database.csv   one row per ECG: patient details, doctor's statements, split folds
 │   ├── scp_statements.csv   meaning of every statement code (e.g. AFIB = atrial fibrillation)
@@ -85,12 +86,6 @@ ECGs that fit none of these (other heart diseases, unclear heart-attack stage) a
 | test | used once at the end for the final score | 701 | 182 | 98 | 21 |
 
 A patient is never in two splits.
-
----
-
-## Old files
-
-`raw/` holds 2 images from the old Mendeley dataset that was replaced by PTB-XL. It is no longer used.
 
 ---
 

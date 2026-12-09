@@ -3,13 +3,13 @@
 
 What is downloaded (only the parts the project uses, about 0.8 GB on disk):
 
-    data/ptb-xl/
+    dataset/ptb-xl/
         ptbxl_database.csv      one row per ECG: patient details, labels, official folds
         scp_statements.csv      meaning of every diagnosis / rhythm code
         LICENSE.txt
         records100/             21,799 ECG signals, 12 leads, 10 s, 100 Hz (WFDB .hea + .dat)
 
-    data/ptb-xl-plus/
+    dataset/ptb-xl-plus/
         features/12sl_features.csv       machine measurements (GE 12SL algorithm)
         features/unig_features.csv       machine measurements (Philips Uni-G algorithm)
         features/ecgdeli_features.csv    machine measurements (open-source ECGDeli)
@@ -26,8 +26,8 @@ How it works:
 
 Usage (no extra packages needed; Python 3.9+):
 
-    python3 download_dataset.py                       # into ./data
-    python3 download_dataset.py --output /content/drive/MyDrive/ECG-cardioAI/data   # Colab + Drive
+    python3 download_dataset.py                       # into ./dataset
+    python3 download_dataset.py --output /content/drive/MyDrive/ECG-cardioAI/dataset   # Colab + Drive
 
 Please cite when using the data:
     Wagner, P., et al. (2020). PTB-XL, a large publicly available electrocardiography
@@ -284,7 +284,7 @@ def folder_size_mb(folder):
 
 def main():
     parser = argparse.ArgumentParser(description="Download PTB-XL + PTB-XL+ (only the parts this project uses).")
-    parser.add_argument("--output", default="data", help="target folder (default: ./data)")
+    parser.add_argument("--output", default="dataset", help="target folder (default: ./dataset)")
     parser.add_argument("--skip-ptbxl", action="store_true", help="do not download PTB-XL")
     parser.add_argument("--skip-plus", action="store_true", help="do not download PTB-XL+")
     args = parser.parse_args()

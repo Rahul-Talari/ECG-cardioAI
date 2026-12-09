@@ -4,12 +4,12 @@
 |---|---|
 | **Project** | Multimodal Deep Learning for Multi-Class Cardiovascular Abnormality Classification Using ECG Images and Patient Attributes |
 | **Task** | ECG image + patient details → AH / MI / HMI / NP |
-| **Dataset** | PTB-XL v1.0.3 + PTB-XL+ v1.0.1 (~18,900 patients; MI only ~200) |
+| **Dataset** | PTB-XL v1.0.3 + PTB-XL+ v1.0.1 (10,336 ECGs used; MI only 238 ECGs from 205 patients) |
 | **Training** | Google Colab (free T4 GPU, 16 GB) |
 
 **Approach:** first list all possible models, then filter them with clear rules, then select the models to train.
 
-> Model sizes are standard published figures (approximate); exact numbers will be confirmed when the models are built.
+> Model sizes are standard published figures (with the 1,000-class ImageNet output). As used in this project, without that output: ResNet-18 11.2M, EfficientNet-B0 4.2M, Baseline CNN 0.4M.
 
 ---
 
@@ -141,6 +141,8 @@
 ---
 
 ## Summary
-15+ candidate models were reviewed against 3 rules; we train 3 models – a Baseline CNN built from scratch plus the 2 strongest modern ones (ResNet-18, EfficientNet-B0) – each with and without patient details, on Google Colab.
+15+ candidate models were reviewed against 3 rules; we trained 3 models – a Baseline CNN built from scratch plus the 2 strongest modern ones (ResNet-18, EfficientNet-B0) – each with and without patient details, on Google Colab.
+
+**Outcome:** ResNet-18 was best (test macro F1 0.754, accuracy 91.1%); EfficientNet-B0 came close (0.734) with 2.7× fewer parameters; the Baseline CNN reached 0.660. Full results: [README](../README.md#results).
 
 [↑ Back to index](#index)

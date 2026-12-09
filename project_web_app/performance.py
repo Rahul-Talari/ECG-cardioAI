@@ -212,7 +212,7 @@ def chart_size(df, pal):
     versions = list(pal["versions"])
     base = alt.Chart(data).encode(
         x=alt.X("Parameters (M):Q", scale=alt.Scale(type="log"), title="Parameters (millions, log scale) – smaller = cheaper",
-                axis=alt.Axis(values=[0.1, 0.3, 1, 3, 10, 30, 100], grid=False)),
+                axis=alt.Axis(values=[0.1, 0.3, 1, 3, 10, 30], grid=False)),
         y=alt.Y("Macro F1:Q", scale=alt.Scale(zero=False), title="Test macro F1"),
     )
     points = base.mark_point(size=110, filled=True, opacity=1, stroke="white", strokeWidth=1.5).encode(
@@ -221,7 +221,8 @@ def chart_size(df, pal):
         tooltip=["Model", "Version", alt.Tooltip("Macro F1:Q", format=".3f"),
                  alt.Tooltip("Parameters (M):Q", format=".1f"), alt.Tooltip("CPU ms / ECG:Q", format=".0f")],
     )
-    labels = base.transform_filter("datum.Version == 'B · image + details' || datum.Version == 'A · image only'") \
+    # One name per model (only on the version-A point), so labels don't overlap
+    labels = base.transform_filter("datum.Version == 'A · image only'") \
         .mark_text(align="left", dx=9, dy=-6, fontSize=11, color=pal["ink2"]).encode(text="Model:N")
     return style((points + labels).properties(height=300), pal)
 

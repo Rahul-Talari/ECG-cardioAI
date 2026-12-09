@@ -178,13 +178,15 @@ Its building block (**MBConv**) uses tricks to save computation:
 **Version B** of every model adds a small network for the patient details, joined to the image model (**fusion**):
 
 ```
- ECG image (512 × 256 px) ──► Image model ──────────────► 256–4,096 numbers ─┐
+ ECG image (512 × 256 px) ──► Image model ──────────────► 256–1,280 numbers ─┐
                                                                             ├─► join ─► 128 ─► 4 class scores
  Patient details (12 values ──► Small network: 64 ─► 32 ──► 32 numbers ─────┘
-  + 4 "was missing" flags)
+  + 5 "was missing" flags)
 ```
 
 **Patient details used (12):** age, sex, height, weight, heart rate, PR, QRS, QT, QTc intervals, P / R / T axes.
+Five of them can be missing (height, weight, PR, P axis, T axis), so each of these gets a "was missing" flag: 12 + 5 = **17 numbers** go into the small network.
+The image model gives 256 numbers (Baseline CNN), 512 (ResNet-18) or 1,280 (EfficientNet-B0).
 
 **Preparing the details:**
 - **Scaling:** all values are put on a similar scale (age ~60 and QT ~400 would otherwise not be comparable).

@@ -4,7 +4,7 @@ Upload a 12-lead ECG image (or load a test-set example), enter the patient detai
 trained model, and get the predicted class (AH / MI / HMI / NP) with the confidence for each class.
 
 Run from the project folder:
-    streamlit run app/app.py
+    streamlit run project_web_app/app.py
 
 Trained models are read from runs/ (or the folder in the ECG_RUNS_DIR environment variable,
 e.g. a copy of ECG-cardioAI/runs downloaded from Google Drive).
@@ -30,8 +30,10 @@ from ecg_cardioai.ecg_image import image_path  # noqa: E402
 from ecg_cardioai.evaluation import load_run  # noqa: E402
 from ecg_cardioai.models import DISPLAY_NAMES, MODEL_NAMES  # noqa: E402
 
+import performance  # noqa: E402  (the "Model performance" tab, project_web_app/performance.py)
+
 RUNS_DIR = Path(os.environ.get("ECG_RUNS_DIR", ROOT / "runs"))
-PREPARED_DIR = ROOT / "data" / "prepared"
+PREPARED_DIR = ROOT / "dataset" / "prepared"
 DEVICE = torch.device("cpu")  # prediction needs very little computing power
 
 CLASS_INFO = {
@@ -42,7 +44,6 @@ CLASS_INFO = {
     "HMI": ("History of MI", "Signs of an old, healed heart attack that left a lasting mark on the ECG."),
     "NP": ("Normal", "Normal ECG with a normal heart rhythm."),
 }
-import performance  # noqa: E402  (the "Model performance" tab, app/performance.py)
 VERSIONS = {"A": "Image only", "B": "Image + patient details"}
 
 # Short labels and input limits (min, max, step) for the patient details
@@ -95,6 +96,18 @@ def find_runs():
     return {m: runs[m] for m in MODEL_NAMES if m in runs}
 
 
+def test_macro_f1(run_dir):
+    """Test macro F1 of a run, or -1 if it has not been tested."""
+    metrics = run_dir / "test_metrics.json"
+    return json.loads(metrics.read_text())["macro_f1"] if metrics.exists() else -1.0
+
+
+def best_run(runs):
+    """(model, version) with the highest test macro F1 – the app starts with this one."""
+    return max(((m, v) for m, versions in runs.items() for v in versions),
+               key=lambda mv: test_macro_f1(runs[mv[0]][mv[1]]))
+
+
 def run_status(run_dir):
     metrics = run_dir / "test_metrics.json"
     if metrics.exists():
@@ -105,7 +118,7 @@ def run_status(run_dir):
 
 
 @st.cache_resource
-def get_model(run_dir, mtime):  # mtime: reload when a better model is saved during training
+def get_model(run_dir, mtime):  # mtime: load again if the saved model file changes
     return load_run(run_dir, DEVICE)
 
 
@@ -148,18 +161,20 @@ head_r.markdown("<div class='disclaimer'>⚠️ Research and education project o
 
 runs = find_runs()
 if not runs:
-    st.error(f"No trained models found in `{RUNS_DIR}`. Train a model first (notebooks 01–03 or "
-             "`train_local.py`), or set `ECG_RUNS_DIR` to a folder with trained runs.")
+    st.error(f"No trained models found in `{RUNS_DIR}`. Train a model first (notebooks 01–03), "
+             "or set `ECG_RUNS_DIR` to a folder with trained runs.")
     st.stop()
 table = get_table()
 
 # ---- Sidebar: model + examples
 with st.sidebar:
     st.markdown("<div class='section'>Model</div>", unsafe_allow_html=True)
-    model_name = st.selectbox("Image model", list(runs), format_func=lambda m: DISPLAY_NAMES[m])
+    best_model, best_version = best_run(runs)          # start with the best tested model
+    model_name = st.selectbox("Image model", list(runs), index=list(runs).index(best_model),
+                              format_func=lambda m: DISPLAY_NAMES[m])
     versions = [v for v in VERSIONS if v in runs[model_name]]
-    version = st.radio("Version", versions, format_func=lambda v: f"{v} · {VERSIONS[v]}",
-                       index=len(versions) - 1)
+    start = versions.index(best_version) if best_version in versions else len(versions) - 1
+    version = st.radio("Version", versions, format_func=lambda v: f"{v} · {VERSIONS[v]}", index=start)
     run_dir = runs[model_name][version]
     st.caption(run_status(run_dir))
     model, scaler, cfg = get_model(run_dir, (run_dir / "best_model.pt").stat().st_mtime)
@@ -174,7 +189,7 @@ with st.sidebar:
         st.button("Load random example", type="primary", width="stretch",
                   on_click=load_example, args=(table, example_class))
     else:
-        st.caption("Examples need `data/prepared/` (made by notebook 00).")
+        st.caption("Examples need `dataset/prepared/` (made by notebook 00).")
 
 CLASS_COLORS = performance.palette()["classes"]  # same colour per class in both tabs, per theme
 tab_predict, tab_perf = st.tabs(["🔍 Predict", "📊 Model performance"])

@@ -8,8 +8,5 @@ __pycache__/
 # Trained models and results (kept in Google Drive)
 runs/
 
-# Data kept out of git: the images zip is over GitHub's 100 MB limit (the same images are in
-# data/prepared/ecg_images/), and data/raw/ holds old, unused files from the dropped dataset.
-data/prepared/ecg_images.zip
-data/raw/
-drive_upload/
+# The images zip is over GitHub's 100 MB limit (the same images are in dataset/prepared/ecg_images/).
+dataset/prepared/ecg_images.zip

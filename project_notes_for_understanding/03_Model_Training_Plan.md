@@ -46,8 +46,8 @@ Patient details ---> Small network -----------------------------+
 | Model | Type | Size | Why include it |
 |---|---|---|---|
 | Baseline CNN | Built from scratch | ~0.4M parameters | Shows what a simple model can do |
-| ResNet-18 | Pretrained (transfer learning) | ~11.7M parameters | Modern standard, strong and reliable |
-| EfficientNet-B0 | Pretrained (transfer learning) | ~5.3M parameters | Accurate and light – strengthens the "modest hardware" argument |
+| ResNet-18 | Pretrained (transfer learning) | ~11.2M parameters | Modern standard, strong and reliable |
+| EfficientNet-B0 | Pretrained (transfer learning) | ~4.2M parameters | Accurate and light – strengthens the "modest hardware" argument |
 
 > AlexNet and SqueezeNet (in the Review-0 slides) were dropped to keep 3 models – see [02_Model_Research_and_Selection.md](02_Model_Research_and_Selection.md).
 
@@ -83,7 +83,7 @@ A person never appears in two groups, so the test is fair.
 
 ### 3.3 Training Configuration
 - **Class balance:** NP has ~7,250 ECGs but MI only 238. Mistakes on rare classes are given more weight (class-weighted loss), so the model does not just learn to say "Normal".
-- **Light image augmentation** on training images only (small shifts, contrast changes; no flipping – ECG time runs left to right).
+- **Light image augmentation** on training images only (small shifts, zoom, brightness and contrast changes; no flipping – ECG time runs left to right).
 - **Early stopping:** keep the version with the best validation score.
 
 ### 3.4 Image Only vs Image + Patient Details
@@ -112,7 +112,7 @@ If **B scores higher than A**, the patient details improve prediction.
 - One training notebook per model (version A and B)
 - Model comparison notebook (all metrics side by side)
 - Streamlit app: upload ECG image + enter patient details → predicted class with confidence
-- Updated PPT and Word report (after development is finished)
+- Updated PPT and Word report ✅ (`project_submission_docs/`)
 
 [↑ Back to index](#index)
 
@@ -134,5 +134,7 @@ If **B scores higher than A**, the patient details improve prediction.
 
 ## Summary
 Each model learns from the ECG image and the patient details together; an image-only version is also trained to show how much the details help.
+
+**Status:** training finished on Google Colab. Best: ResNet-18, image only (test macro F1 0.754, accuracy 91.1%). Version B (with details) gave no clear gain over version A. Full results: [README](../README.md#results).
 
 [↑ Back to index](#index)

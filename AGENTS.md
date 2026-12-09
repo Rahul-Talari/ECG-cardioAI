@@ -4,45 +4,37 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Multimodal classification of 12-lead ECGs into 4 classes – **AH** (abnormal heartbeat), **MI** (recent infarction), **HMI** (old infarction), **NP** (normal) – from a rendered ECG report image plus 12 patient details. Dataset: PTB-XL v1.0.3 + PTB-XL+ v1.0.1 (PhysioNet, free; the user insists on free/open data only). Three image backbones (Baseline CNN, ResNet-18, EfficientNet-B0; AlexNet and SqueezeNet were dropped on 2026-12-08 to keep 3 models), each trained as version **A** (image only) and **B** (image + details). Training happens on Google Colab (free T4); the user also trains locally with `train_local.py` on a GTX 1650 4 GB (CUDA torch installed in `.venv` via `uv pip`, not in `pyproject.toml`; no Tensor Cores, so mixed precision is auto-disabled there and EfficientNet uses batch 12). The Streamlit app is `app/app.py`. The Word report and Review-0 slides in `docs/` are updated only after development is finished.
+Multimodal classification of 12-lead ECGs into 4 classes – **AH** (abnormal heartbeat), **MI** (recent infarction), **HMI** (old infarction), **NP** (normal) – from a rendered ECG report image plus 12 patient details. Dataset: PTB-XL v1.0.3 + PTB-XL+ v1.0.1 (PhysioNet, free; the user insists on free/open data only). Three image backbones (Baseline CNN, ResNet-18, EfficientNet-B0; AlexNet and SqueezeNet were dropped on 2026-12-08 to keep 3 models), each trained as version **A** (image only) and **B** (image + details). Training was done on Google Colab (free T4) and is finished. The laptop has a GTX 1650 4 GB (CUDA torch in `.venv` via `uv pip`, not in `pyproject.toml`), currently switched off by the user (`prime-select`). The Streamlit app is `project_web_app/app.py`. The project report, slides and figures are in `project_submission_docs/`.
 
-## Project Status (last updated 2026-12-07)
+## Project Status (last updated 2026-12-09)
 
 **Done**
-- Planning notes `project_notes/01`–`04`: domain basics, problem statement, final title, dataset research and choice (PTB-XL + PTB-XL+), model selection (3 criteria), training plan, model explainer.
-- `download_dataset.py` (PTB-XL + PTB-XL+); data downloaded and verified in `data/`.
-- Shared code `src/ecg_cardioai/`: labels, image rendering, data loading, 3 models + fusion, training with resume, evaluation.
-- Data prepared locally: `data/prepared/` – 10,336 ECGs (NP 7,252, AH 1,897, HMI 949, MI 238), images zip 106 MB.
-- Notebooks `00`–`04` generated and smoke-tested locally (tiny subset, CPU).
-- First real result: patient-details-only logistic regression, test macro F1 = 0.46 (the bar the image models must beat).
-- `README.md`, `data/README.md`, folder cleanup (`docs/`).
+- Planning notes `project_notes_for_understanding/01`–`04`; `download_dataset.py`; data in `dataset/` (also pushed to GitHub, except the images zip).
+- Shared code `src/ecg_cardioai/`; notebooks `00`–`04` in `project_trained_notebooks/`; Streamlit app in `project_web_app/`.
+- Folders renamed by the user on 2026-12-09: data→dataset, app→project_web_app, notebooks→project_trained_notebooks, project_notes→project_notes_for_understanding, docs→project_submission_docs.
+- **All 3 models trained on Colab** (user will not train more). Runs copied from Drive into `runs/`. Final test macro F1 (`runs/comparison.csv`):
+  ResNet-18 A 0.754, B 0.752 · EfficientNet-B0 B 0.734, A 0.718 · Baseline CNN A 0.660, B 0.659 · details-only 0.461.
+  Patient details give no clear gain; MI is the weakest class (F1 ≈ 0.4–0.5, 21 test cases).
+- EfficientNet-B0 B was cut off at epoch 10 (early-stop counter 5/6); its best checkpoint (epoch 5) was used as-is. EfficientNet A/B were tested locally on CPU. All "CPU ms/image" values were re-measured on the laptop CPU (34–45 ms per ECG), so they are comparable.
 
-- Streamlit app `app/app.py`: **Predict** tab (model + version picker, upload or test-set example, 12 detail inputs, class confidences) and **Model performance** tab (`app/performance.py`: headline tiles, auto-written findings, A-vs-B bars, per-class F1 heatmap, size-vs-accuracy, results table, per-model confusion matrix + training curve). Light and dark themes in `.streamlit/config.toml` (localhost only). Class/version colours were validated with the dataviz palette checker (colour-blind safe, both themes) – keep them.
-
-**In progress**
-- Local training with `train_local.py`, one model at a time (logs in `runs/train_log_<model>.txt`); started with `baseline_cnn`. Order: baseline_cnn → resnet18 → efficientnet_b0.
-- Code is **not yet committed or pushed** to GitHub (Colab notebooks clone it from there) – needs the user's go-ahead.
+- Streamlit app checked with the final runs (starts on the best model, ResNet-18 A).
+- `project_submission_docs/` rebuilt on 2026-12-09: `ECG_CVD_Review0_Slides.pptx` (19 slides) and `ECG_CVD_Report.docx` (33-page project book), plus `figures/`. The book has no college certificate/declaration/acknowledgement pages (college details unknown). This folder is not yet committed to git, so README images don't show on GitHub until it is.
+- Version B detail network input = 17 (12 features + 5 `_missing` flags: height, weight, pr, p_axis, t_axis).
 
 **Next**
-1. Finish training of all 3 models (A + B); run `04_model_comparison` for the final table and charts.
-2. Review results; tune settings if needed.
-3. Commit + push to GitHub (optionally also train on Colab).
-4. Update the Word report and PPT in `docs/` with the new title, dataset, models and results.
+1. User to commit and push (including `project_submission_docs/`).
 
 **Open items**
-- Delete the old Mendeley files in `data/raw/` (waiting for the user's confirmation); then remove the "Old files" note in `data/README.md`.
-- Optional additions to `data/README.md` offered (class rules, image description, columns never used as input).
+- Optional additions to `dataset/README.md` offered (class rules, image description, columns never used as input).
 - Confirm the infarction-stage meanings (I/II = recent, III = old) against the PTB-XL paper.
 - App inputs: uploaded real scans/photos look different from our rendered images – decide how the app handles this.
 
 ## Commands
 
 ```bash
-python3 download_dataset.py [--output DIR]      # PTB-XL + PTB-XL+ into ./data (stdlib only, resumable, SHA-256 verified)
-python3 notebooks/build_notebooks.py            # regenerate ALL notebooks from the template
-.venv/bin/python train_local.py [model ...]     # train + test models locally, one by one (resumable)
-.venv/bin/streamlit run app/app.py              # the app, http://localhost:8501
-PYTHONPATH=src python -c "from ecg_cardioai.prepare import prepare; prepare('data', 'data/prepared')"   # table + images + zip (~1 min)
+python3 download_dataset.py [--output DIR]      # PTB-XL + PTB-XL+ into ./dataset (stdlib only, resumable, SHA-256 verified)
+.venv/bin/streamlit run project_web_app/app.py   # the app, http://localhost:8501
+PYTHONPATH=src python -c "from ecg_cardioai.prepare import prepare; prepare('dataset', 'dataset/prepared')"   # table + images + zip (~1 min)
 ```
 
 `pyproject.toml` declares no dependencies; code needs torch, torchvision, pandas, numpy, pillow, scikit-learn, matplotlib (all preinstalled on Colab). There is no test suite. To smoke-test code changes, train on a tiny per-class subset with small images and `num_workers=0`:
@@ -51,10 +43,10 @@ PYTHONPATH=src python -c "from ecg_cardioai.prepare import prepare; prepare('dat
 import pandas as pd
 from ecg_cardioai.training import TrainConfig, train
 from ecg_cardioai.evaluation import evaluate_run
-t = pd.read_csv("data/prepared/ecg_table.csv", index_col="ecg_id")
+t = pd.read_csv("dataset/prepared/ecg_table.csv", index_col="ecg_id")
 small = pd.concat([g.groupby("label").head(10) for _, g in t.groupby("split")])
-run = train(TrainConfig("resnet18", True, epochs=1, num_workers=0, image_size=(128, 256)), small, "data/prepared/ecg_images", "/tmp/runs")
-evaluate_run(run, small, "data/prepared/ecg_images", num_workers=0)
+run = train(TrainConfig("resnet18", True, epochs=1, num_workers=0, image_size=(128, 256)), small, "dataset/prepared/ecg_images", "/tmp/runs")
+evaluate_run(run, small, "dataset/prepared/ecg_images", num_workers=0)
 ```
 
 ## Architecture
@@ -77,10 +69,10 @@ Key invariants:
 
 ## Notebooks
 
-`notebooks/*.ipynb` are **generated** – edit `notebooks/build_notebooks.py` and re-run it rather than editing the `.ipynb` files. All notebooks share one setup cell: in Colab it mounts Drive (`/content/drive/MyDrive/ECG-cardioAI`), uses code from `DRIVE_DIR/code` if present or else clones the GitHub repo (so code changes must be pushed before Colab sees them); locally it uses the repo, `data/prepared/` and `runs/`. Order: `00` data preparation → `01`–`03` one per model (A and B) → `04` comparison.
+The notebooks were first generated by a builder script (removed 2026-12-09); they now hold the Colab training outputs, so edit them directly. All notebooks share one setup cell: in Colab it mounts Drive (`/content/drive/MyDrive/ECG-cardioAI`), uses code from `DRIVE_DIR/code` if present or else clones the GitHub repo (so code changes must be pushed before Colab sees them); locally it uses the repo, `dataset/prepared/` and `runs/`. Order: `00` data preparation → `01`–`03` one per model (A and B) → `04` comparison.
 
 ## Working with this user
 
 - The user has no medical/ML background: explanations must be simple and short, step by step, confirming each step before moving on.
-- Planning notes live in `project_notes/*.md` (numbered, each with an `## Index` of GitHub-style anchors and `[↑ Back to index](#index)` after each section); keep them consistent with the code when decisions change.
-- `data/` is git-ignored except `data/README.md`; `runs/` is git-ignored.
+- Planning notes live in `project_notes_for_understanding/*.md` (numbered, each with an `## Index` of GitHub-style anchors and `[↑ Back to index](#index)` after each section); keep them consistent with the code when decisions change.
+- `dataset/` is in git except `dataset/prepared/ecg_images.zip`; `runs/` is git-ignored.

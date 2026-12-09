@@ -20,7 +20,7 @@
   - [2.5 Open-Source Dataset Research](#25-open-source-dataset-research)
   - [2.6 Final Dataset – PTB-XL + PTB-XL+](#26-final-dataset--ptb-xl--ptb-xl)
     - [2.6.1 Model Inputs](#261-model-inputs)
-    - [2.6.2 Classes](#262-classes-derived-from-ptb-xl-labels-approx-patients)
+    - [2.6.2 Classes](#262-classes-derived-from-ptb-xl-labels)
     - [2.6.3 Links and Citations](#263-links-and-citations)
   - [2.7 Models](#27-models)
 
@@ -141,7 +141,9 @@ Real examples from our dataset (PTB-XL), each confirmed by a cardiologist's repo
 [↑ Back to index](#index)
 
 ### 1.7 Why MI vs HMI Is the Hardest Pair
-Both are the same disease at different times. On an ECG an old scar and a fresh injury can look similar. Doctors use extra information (blood test, chest pain, time of symptoms) to be sure. This is why patient details help the prediction.
+Both are the same disease at different times. On an ECG an old scar and a fresh injury can look similar. Doctors use extra information (blood test, chest pain, time of symptoms) to be sure. This is why we tested whether patient details help the prediction.
+
+**Result (after training):** recent MI was indeed the hardest class (F1 ≈ 0.4–0.5); the best model found 9 of 21 test MI cases and read 8 of the others as HMI. The patient details we could use (age, sex, size, intervals) gave no clear gain – the blood test and symptoms that really separate MI from HMI are not in any free dataset.
 
 [↑ Back to index](#index)
 
@@ -241,26 +243,30 @@ Sources checked: Mendeley Data, PhysioNet, Kaggle, UCI, Zenodo, Figshare, recent
 
 #### 2.6.1 Model Inputs
 
+Final inputs (only values printed on a normal ECG report, so the app can ask for the same ones):
+
 | Input | Coverage | Source | Most useful for |
 |---|---|---|---|
 | 12-lead ECG image | 100% | PTB-XL signals, drawn as an image | All classes |
 | Age, sex | 100% | PTB-XL | General risk |
 | Height, weight | 32% / 43% (missing values filled + flagged) | PTB-XL | General risk |
-| Heart rate & rhythm (heart rate, R-R gap variation, P waves found) | To confirm | PTB-XL+ | AH |
-| Intervals (PR, QRS, QT, QTc) and heart axes | To confirm | PTB-XL+ | AH, general |
-| Q-wave values per lead | To confirm | PTB-XL+ | HMI |
-| ST-segment values per lead | To confirm | PTB-XL+ | MI |
+| Heart rate, QRS, QT, QTc, R axis, T axis | ~100% (T axis missing values flagged) | PTB-XL+ (GE 12SL) | AH, general |
+| PR interval, P axis | ~89% (often missing in arrhythmias; filled + flagged) | PTB-XL+ (GE 12SL) | AH |
 
-#### 2.6.2 Classes (derived from PTB-XL labels, approx. patients)
+*Per-lead Q-wave and ST-segment values were considered but not used: they are not printed on a normal report, so a user of the app could not type them in.*
 
-| Class | Patients | Rule used |
-|---|---|---|
-| NP | ~8,190 | Normal ECG, regular rhythm, no other finding |
-| AH | ~1,660 | Arrhythmia label (e.g. atrial fibrillation, extra beats) |
-| HMI | ~910 | MI with infarction stage III (old) |
-| MI | ~205 | MI with infarction stage I–II (recent) |
+#### 2.6.2 Classes (derived from PTB-XL labels)
 
-*Infarction stages: I = acute, II = recent, III = old – to be confirmed against the PTB-XL paper before training.*
+| Class | ECGs | Patients | Rule used |
+|---|---|---|---|
+| NP | 7,252 | 6,836 | Only "normal ECG" and "sinus rhythm" statements |
+| AH | 1,897 | 1,663 | Arrhythmia statement (e.g. atrial fibrillation, extra beats) and no MI |
+| HMI | 949 | 910 | MI with infarction stage III (old) |
+| MI | 238 | 205 | MI with infarction stage I, I–II or II (recent) |
+
+10,336 ECGs in total. MI ECGs with an unknown or in-between stage (II–III) are not used.
+
+*Infarction stages: I = acute, II = recent, III = old – still to be confirmed against the PTB-XL paper.*
 
 #### 2.6.3 Links and Citations
 - PTB-XL: https://physionet.org/content/ptb-xl/1.0.3/ – Wagner et al., *PTB-XL, a large publicly available electrocardiography dataset*, Scientific Data, 2020

@@ -1,4 +1,4 @@
-"""Load ECG images and patient details for training (PyTorch datasets and loaders)."""
+"""Feed ECG images and patient details to the models (PyTorch datasets and loaders)."""
 
 import json
 from pathlib import Path
@@ -12,65 +12,75 @@ from torchvision import transforms as T
 from . import config
 from .ecg_image import image_path
 
+SPLITS = ["train", "val", "test"]
+
 
 # ----------------------------------------------------------------------------- patient details
 
 class FeatureScaler:
-    """Turns patient details into model-ready numbers.
+    """Turns the patient details into numbers the model can use.
 
-    - Missing values are filled with the training median, and a 0/1 "was missing" flag is
-      added for every detail that can be missing (so the model knows the value was guessed).
-    - Every value is then scaled to mean 0 and standard deviation 1.
-    Fitted on the training split only, and saved with each model so the app uses the same numbers.
+    1. A missing value is filled with the typical (median) value from the training data,
+       and a 0/1 "was missing" flag is added, so the model knows the value was guessed.
+    2. Every value is rescaled to an average of 0 and a spread of 1, so big numbers
+       (QT interval ~400 ms) and small ones (sex 0/1) count equally.
+
+    Learned from the training split only, and saved with each model (feature_scaler.json)
+    so the app later turns the user's inputs into numbers in exactly the same way.
     """
 
     def __init__(self, features=None):
         self.features = list(features or config.FEATURE_NAMES)
-        self.median, self.mean, self.std, self.flag_features = {}, {}, {}, []
+        self.median = {}           # typical value of each detail
+        self.mean = {}             # average, used for rescaling
+        self.std = {}              # spread, used for rescaling
+        self.flag_features = []    # details that can be missing (get a "_missing" flag)
 
     def fit(self, table):
-        train = table[self.features].astype(float)
-        self.median = train.median().to_dict()
-        self.flag_features = [f for f in self.features if train[f].isna().any()]
-        filled = train.fillna(self.median)
+        """Learn the median, average and spread from the (training) table."""
+        values = table[self.features].astype(float)
+        self.median = values.median().to_dict()
+        self.flag_features = [f for f in self.features if values[f].isna().any()]
+        filled = values.fillna(self.median)
         self.mean = filled.mean().to_dict()
-        self.std = filled.std().replace(0, 1).to_dict()
+        self.std = filled.std().replace(0, 1).to_dict()   # avoid dividing by 0
         return self
 
     @property
     def output_names(self):
+        """Names of the numbers the model receives: the details, then the "missing" flags."""
         return self.features + [f"{f}_missing" for f in self.flag_features]
 
     def transform(self, table):
+        """Table -> array of numbers (one row per ECG)."""
         values = table[self.features].astype(float)
         flags = values[self.flag_features].isna().astype(np.float32).to_numpy()
         filled = values.fillna(self.median)
         scaled = ((filled - self.mean) / self.std).to_numpy(np.float32)
         return np.concatenate([scaled, flags], axis=1)
 
-    def to_dict(self):
-        return {"features": self.features, "median": self.median, "mean": self.mean,
+    def save(self, path):
+        data = {"features": self.features, "median": self.median, "mean": self.mean,
                 "std": self.std, "flag_features": self.flag_features}
+        Path(path).write_text(json.dumps(data, indent=2))
 
     @classmethod
-    def from_dict(cls, data):
+    def load(cls, path):
+        data = json.loads(Path(path).read_text())
         scaler = cls(data["features"])
         scaler.median, scaler.mean, scaler.std = data["median"], data["mean"], data["std"]
         scaler.flag_features = data["flag_features"]
         return scaler
 
-    def save(self, path):
-        Path(path).write_text(json.dumps(self.to_dict(), indent=2))
-
-    @classmethod
-    def load(cls, path):
-        return cls.from_dict(json.loads(Path(path).read_text()))
-
 
 # ----------------------------------------------------------------------------- images
 
 def image_transform(train, image_size=config.IMAGE_SIZE):
-    """Resize + normalise. Training adds light augmentation (no flips: ECG time runs left to right)."""
+    """Prepare a picture for the model: resize, then turn it into numbers.
+
+    For training we also add small random changes (slight shift, zoom, brightness), so the
+    model learns the waves and not the exact pixel positions. No mirroring: ECG time runs left to right.
+    """
     steps = [T.Resize(image_size)]
     if train:
         steps += [
@@ -82,48 +92,62 @@ def image_transform(train, image_size=config.IMAGE_SIZE):
 
 
 class ECGDataset(Dataset):
-    """Returns (image, patient details, label) for each ECG in the table."""
+    """Gives (image, patient details, class number) for each ECG in the table."""
 
     def __init__(self, table, image_dir, transform, scaler=None):
-        self.ids = table.index.to_numpy()
+        self.ecg_ids = table.index.to_numpy()
         self.labels = table["label_idx"].to_numpy()
         self.image_dir = image_dir
         self.transform = transform
         if scaler is not None:
             self.features = scaler.transform(table)
-        else:
+        else:                                          # version A: no details (empty list per ECG)
             self.features = np.zeros((len(table), 0), np.float32)
 
     def __len__(self):
-        return len(self.ids)
+        return len(self.ecg_ids)
 
     def __getitem__(self, i):
-        with Image.open(image_path(self.image_dir, self.ids[i])) as img:
+        with Image.open(image_path(self.image_dir, self.ecg_ids[i])) as img:
             image = self.transform(img.convert("RGB"))
         return image, torch.from_numpy(self.features[i]), int(self.labels[i])
 
 
 def make_loaders(table, image_dir, use_features, batch_size=32, num_workers=2,
                  image_size=config.IMAGE_SIZE, scaler=None):
-    """Train / val / test loaders. Returns (loaders, scaler); scaler is None for image-only."""
-    if use_features and scaler is None:
-        scaler = FeatureScaler().fit(table[table["split"] == "train"])
+    """Make the train / val / test loaders (they hand the data to the model in small batches).
+
+    Returns (loaders, scaler). The scaler is None for version A (image only); for version B
+    it is learned from the training split unless one is given.
+    """
     if not use_features:
         scaler = None
+    elif scaler is None:
+        scaler = FeatureScaler().fit(table[table["split"] == "train"])
+
     loaders = {}
-    for split in ["train", "val", "test"]:
+    for split in SPLITS:
         part = table[table["split"] == split]
         dataset = ECGDataset(part, image_dir, image_transform(split == "train", image_size), scaler)
         loaders[split] = DataLoader(
-            dataset, batch_size=batch_size, shuffle=split == "train", num_workers=num_workers,
-            pin_memory=torch.cuda.is_available(), persistent_workers=num_workers > 0,
+            dataset,
+            batch_size=batch_size,
+            shuffle=split == "train",                  # new random order each epoch, for training only
+            num_workers=num_workers,                   # background processes that load images
+            pin_memory=torch.cuda.is_available(),      # faster copying to the GPU
+            persistent_workers=num_workers > 0,
         )
     return loaders, scaler
 
 
 def class_weights(table):
-    """Bigger weight for rare classes: weight = total / (number of classes x class count)."""
-    counts = table[table["split"] == "train"]["label_idx"].value_counts().reindex(
-        range(len(config.CLASSES)), fill_value=0).to_numpy(float)
+    """Give rare classes more weight, so a mistake on MI costs more than one on NP.
+
+    weight = total training ECGs / (4 x ECGs of that class)
+    """
+    train = table[table["split"] == "train"]
+    counts = (train["label_idx"].value_counts()
+              .reindex(range(len(config.CLASSES)), fill_value=0)
+              .to_numpy(float))
     weights = counts.sum() / (len(counts) * np.maximum(counts, 1))
     return torch.tensor(weights, dtype=torch.float32)

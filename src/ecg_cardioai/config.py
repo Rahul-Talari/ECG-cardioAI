@@ -86,7 +86,7 @@ IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
 
 # ----------------------------------------------------------------------------- training
-# Recommended settings per model (used by the notebooks and train_local.py).
+# Settings each model was trained with (the same values are written in its notebook).
 #   epochs      – most passes over all training images
 #   batch_size  – images the model looks at before each small update
 #   lr          – learning rate: how big each update is (for the new layers we add)
