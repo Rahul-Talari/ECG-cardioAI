@@ -61,7 +61,10 @@ Nine public ECG datasets were reviewed before this choice. An earlier candidate,
 | Split | Official patient-wise folds: 1–8 train, 9 validation, 10 test. No patient appears in two splits. |
 | Images | Each signal is rendered as a standard ECG report: a 3 × 4 lead grid plus a 10 s lead-II rhythm strip on calibrated grid paper (25 mm/s, 10 mm/mV). |
 
-![Example ECG report image](project_submission_docs/figures/fig_ecg_example.png)
+<p align="center">
+  <img src="project_submission_docs/figures/fig_ecg_example.png" width="85%" alt="Example ECG report image">
+  <br><em>Rendered ECG report image of a test ECG from the MI class</em>
+</p>
 
 See [dataset/README.md](dataset/README.md) for file-level details.
 
@@ -69,11 +72,10 @@ See [dataset/README.md](dataset/README.md) for file-level details.
 
 ## Method
 
-```
-ECG image ──► CNN backbone (Baseline CNN / ResNet-18 / EfficientNet-B0) ──► image features ───┐
-                                                                                              ├─► classifier ─► AH · MI · HMI · NP
-12 patient attributes ──► MLP (version B only) ─────────────────────────► attribute features ─┘
-```
+<p align="center">
+  <img src="project_submission_docs/figures/fig_architecture.png" width="85%" alt="Model architecture">
+  <br><em>One design for all models: the CNN turns the ECG image into features; version B adds the 12 patient attributes.</em>
+</p>
 
 Each backbone is trained in two versions:
 
@@ -116,8 +118,8 @@ Each model was evaluated once on the held-out test set (fold 10, 1,002 ECGs).
 | Logistic regression | attributes only | 68.5 % | 0.461 | 0.09 | – | – |
 
 <p align="center">
-  <img src="project_submission_docs/figures/fig_macro_f1.png" width="48%" alt="Macro F1 per model">
-  <img src="project_submission_docs/figures/fig_confusion_best.png" width="48%" alt="Confusion matrix of the best model">
+  <img src="project_submission_docs/figures/readme_results.png" width="95%" alt="Macro F1 per model and confusion matrix of the best model">
+  <br><em>Left: test macro F1 of every model. Right: confusion matrix of the best model (ResNet-18, version A).</em>
 </p>
 
 **Key findings**
@@ -137,7 +139,31 @@ The Streamlit app in [project_web_app/](project_web_app/) runs all six trained m
 - **Predict:** select a model and version (the app preselects the best model). Upload an ECG image or load a random test example, then enter the patient attributes. The app shows the predicted class and the probability of each class. For test examples, it also shows whether the prediction matches the cardiologists' label.
 - **Model performance:** headline metrics, version A vs B comparison, per-class scores, accuracy vs model size, a full results table, and each model's confusion matrix and training curve.
 
-![Web app – Predict tab](project_submission_docs/figures/fig_app_predict.png)
+The app has a **light and a dark mode**. It follows the computer's setting and can be switched under ⋮ → Settings → Theme.
+
+### Predict tab
+
+<p align="center">
+  <img src="project_submission_docs/figures/readme_app_predict_light.png" width="100%" alt="Predict tab – light mode">
+  <br><em>Light mode: a test ECG correctly classified as recent MI</em>
+</p>
+
+<p align="center">
+  <img src="project_submission_docs/figures/readme_app_predict_dark.png" width="100%" alt="Predict tab – dark mode">
+  <br><em>Dark mode</em>
+</p>
+
+### Model performance tab
+
+<p align="center">
+  <img src="project_submission_docs/figures/readme_app_performance_light.png" width="100%" alt="Model performance tab – light mode">
+  <br><em>Light mode: headline scores, findings, charts, full results table and one model in detail</em>
+</p>
+
+<p align="center">
+  <img src="project_submission_docs/figures/readme_app_performance_dark.png" width="100%" alt="Model performance tab – dark mode">
+  <br><em>Dark mode</em>
+</p>
 
 The app reads trained models from `runs/`. To use another location, set the `ECG_RUNS_DIR` environment variable. The app listens on localhost only.
 
@@ -150,7 +176,8 @@ The app reads trained models from `runs/`. To use another location, set the `ECG
 Python 3 with `torch`, `torchvision`, `pandas`, `numpy`, `pillow`, `scikit-learn` and `matplotlib` (all preinstalled on Google Colab). The app also needs `streamlit`.
 
 ```bash
-pip install torch torchvision pandas numpy pillow scikit-learn matplotlib jupyter streamlit
+pip install torch torchvision pandas numpy pillow scikit-learn \
+            matplotlib jupyter streamlit
 ```
 
 ### Option 1: Google Colab (recommended for training)
@@ -189,14 +216,14 @@ streamlit run project_web_app/app.py           # http://localhost:8501
 
 ```
 ECG-cardioAI/
-├── download_dataset.py                 Dataset download with SHA-256 verification (standard library only)
-├── dataset/                            PTB-XL + PTB-XL+ files and the prepared table (see dataset/README.md)
-├── src/ecg_cardioai/                   Shared package: labels, image rendering, data loading, models, training, evaluation
-├── project_trained_notebooks/          00 data preparation · 01–03 model training · 04 comparison (with Colab outputs)
-├── project_web_app/                    Streamlit application
-├── runs/                               Trained models and metrics (not tracked by git)
-├── project_notes_for_understanding/    Planning notes: domain background, model selection, training plan
-└── project_submission_docs/            Project report, presentation and figures
+├── download_dataset.py              Download PTB-XL + PTB-XL+ (SHA-256 checked)
+├── dataset/                         Raw data and the prepared table
+├── src/ecg_cardioai/                Shared code: labels, images, models, training
+├── project_trained_notebooks/       00 data · 01–03 training · 04 comparison
+├── project_web_app/                 Streamlit application
+├── runs/                            Trained models and metrics (not in git)
+├── project_notes_for_understanding/ Planning notes
+└── project_submission_docs/         Report, slides and figures
 ```
 
 ---
