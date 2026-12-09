@@ -6,6 +6,18 @@ You can also re-create everything with two commands.
 
 ---
 
+## Download the images zip (not on GitHub)
+
+`prepared/ecg_images.zip` (~100 MB) is too large for GitHub. Download it from Google Drive
+and put it in `dataset/prepared/`:
+
+**[ecg_images.zip – Google Drive](PASTE_DRIVE_LINK_HERE)**
+
+You only need it for training in Google Colab. The same images are already in
+`prepared/ecg_images/`, and notebook `00_data_preparation` can also make the zip again.
+
+---
+
 ## How to get the data
 
 ```bash
