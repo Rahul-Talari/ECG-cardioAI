@@ -6,8 +6,9 @@ trained model, and get the predicted class (AH / MI / HMI / NP) with the confide
 Run from the project folder:
     streamlit run project_web_app/app.py
 
-Trained models are read from runs/ (or the folder in the ECG_RUNS_DIR environment variable,
-e.g. a copy of ECG-cardioAI/runs downloaded from Google Drive).
+Trained models are read from runs/. Missing models are downloaded from Google Drive when the app
+starts (download_models.py). To use another folder, set the ECG_RUNS_DIR environment variable;
+nothing is downloaded then.
 """
 
 import json
@@ -20,6 +21,7 @@ import streamlit as st
 import torch
 from PIL import Image
 
+import download_models  # gets missing models, project_web_app/download_models.py
 import performance  # the "Model performance" tab, project_web_app/performance.py
 from ecg_model import (CLASSES, DISPLAY_NAMES, MODEL_NAMES, PATIENT_FEATURES, image_path,
                        image_transform, load_run)  # project_web_app/ecg_model.py
@@ -110,6 +112,17 @@ def run_status(run_dir):
     return "Trained (not tested yet)"
 
 
+@st.cache_resource(show_spinner=False)
+def get_missing_models():
+    """Download the models that are not in runs/ yet. Tried once per app start. Returns an error text or None."""
+    try:
+        with st.status("Downloading the trained models from Google Drive (about 350 MB, first start only) ...") as box:
+            download_models.download_missing(RUNS_DIR, progress=lambda text: box.update(label=text))
+            box.update(label="All models are ready.", state="complete")
+    except OSError as error:   # no internet, or the Drive folder is not shared any more
+        return str(error)
+
+
 @st.cache_resource
 def get_model(run_dir, mtime):  # mtime: load again if the saved model file changes
     return load_run(run_dir, DEVICE)
@@ -153,9 +166,15 @@ head_r.markdown("<div class='disclaimer'>⚠️ Research and education project o
                 "Never use it to diagnose or treat a real patient.</div>", unsafe_allow_html=True)
 
 runs = find_runs()
+if "ECG_RUNS_DIR" not in os.environ and sum(len(v) for v in runs.values()) < len(MODEL_NAMES) * len(VERSIONS):
+    problem = get_missing_models()
+    if problem:
+        st.warning(f"Some models could not be downloaded from Google Drive: {problem}. "
+                   "Check the internet connection and start the app again.")
+    runs = find_runs()
 if not runs:
-    st.error(f"No trained models found in `{RUNS_DIR}`. Train a model first (notebooks 01–03, 05), "
-             "or set `ECG_RUNS_DIR` to a folder with trained runs.")
+    st.error(f"No trained models found in `{RUNS_DIR}`. Start the app with an internet connection, "
+             "or train a model first (notebooks 01–04).")
     st.stop()
 table = get_table()
 

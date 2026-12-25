@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Project** | Multimodal Deep Learning for Multi-Class Cardiovascular Abnormality Classification Using ECG Images and Patient Attributes |
-| **Purpose** | Explain, in simple terms, how our 3 models look at an ECG image, how they use the patient details, and how we measure them |
+| **Purpose** | Explain, in simple terms, how our 4 models look at an ECG image, how they use the patient details, and how we measure them |
 | **Reader** | Anyone – technical words are explained the first time they appear |
 
 ---
@@ -16,11 +16,12 @@
   - [2.2 Layers – From Simple to Complex Patterns](#22-layers--from-simple-to-complex-patterns)
   - [2.3 The Building Blocks](#23-the-building-blocks)
 - [3. Pretrained Models (Transfer Learning)](#3-pretrained-models-transfer-learning)
-- [4. Our 3 Image Models](#4-our-3-image-models)
+- [4. Our 4 Image Models](#4-our-4-image-models)
   - [4.1 Baseline CNN](#41-baseline-cnn)
   - [4.2 ResNet-18](#42-resnet-18)
   - [4.3 EfficientNet-B0](#43-efficientnet-b0)
-  - [4.4 Side by Side](#44-side-by-side)
+  - [4.4 ConvNeXt-Tiny](#44-convnext-tiny)
+  - [4.5 Side by Side](#45-side-by-side)
 - [5. Adding the Patient Details (Fusion)](#5-adding-the-patient-details-fusion)
 - [6. How a Model Learns (Training)](#6-how-a-model-learns-training)
 - [7. How We Measure the Models](#7-how-we-measure-the-models)
@@ -50,7 +51,7 @@ and it slowly adjusts itself until its answers match.
 
 ## 2. How a CNN Looks at an Image
 
-All 3 models are **CNNs** (Convolutional Neural Networks) – the standard type of model for images.
+All 4 models are **CNNs** (Convolutional Neural Networks) – the standard type of model for images.
 
 ### 2.1 Filters – Small Pattern Detectors
 
@@ -108,13 +109,13 @@ Training a large model from zero needs millions of images. We have ~8,400 traini
 
 > Like a trained photographer learning to read ECGs: they don't need to learn what a line is, only what the lines mean.
 
-2 of our 3 models are pretrained. The **Baseline CNN** is trained from zero, to show the difference.
+3 of our 4 models are pretrained. The **Baseline CNN** is trained from zero, to show the difference.
 
 [↑ Back to index](#index)
 
 ---
 
-## 4. Our 3 Image Models
+## 4. Our 4 Image Models
 
 ### 4.1 Baseline CNN
 
@@ -157,16 +158,27 @@ Its building block (**MBConv**) uses tricks to save computation:
 - ~4 million parameters.
 - **Why include it:** best accuracy for its size; strengthens the **modest hardware** argument.
 
-### 4.4 Side by Side
+### 4.4 ConvNeXt-Tiny
+
+**Idea:** take the ResNet design and update it with ideas from **Transformers** (the newer type of image model).
+
+- **Larger filters (7 × 7)** – each filter sees a wider part of the ECG at once.
+- **Skip connections** – as in ResNet.
+
+- ~28 million parameters – the largest of our models.
+- **Why include it:** a newer design (2022), to check whether a bigger, more modern model does better.
+- **Result:** the highest score (macro F1 0.755), but practically the same as ResNet-18 (0.754), which is much smaller and faster.
+
+### 4.5 Side by Side
 
 | Model | Year | Pretrained | Parameters (as used) | Key idea | Role in project |
 |---|---|---|---|---|---|
 | Baseline CNN | – | No | 0.4M | Simple stacked blocks | Simple reference (from scratch) |
 | ResNet-18 | 2015 | Yes | 11M | Skip connections | Modern standard |
 | EfficientNet-B0 | 2019 | Yes | 4M | Balanced scaling, MBConv | Accurate and light |
-| ConvNeXt-Tiny (added later, not trained yet) | 2022 | Yes | 28M | ResNet updated with Transformer ideas, 7×7 filters | Newest, largest model |
+| ConvNeXt-Tiny (added later) | 2022 | Yes | 28M | ResNet updated with Transformer ideas, 7×7 filters | Newest, largest model |
 
-> AlexNet and SqueezeNet (in the Review-0 slides) were dropped to keep 3 models.
+> AlexNet and SqueezeNet (in the Review-0 slides) were dropped.
 
 > Parameter counts are without the original 1,000-class ImageNet output, which we replace.
 
@@ -187,7 +199,7 @@ Its building block (**MBConv**) uses tricks to save computation:
 
 **Patient details used (12):** age, sex, height, weight, heart rate, PR, QRS, QT, QTc intervals, P / R / T axes.
 Five of them can be missing (height, weight, PR, P axis, T axis), so each of these gets a "was missing" flag: 12 + 5 = **17 numbers** go into the small network.
-The image model gives 256 numbers (Baseline CNN), 512 (ResNet-18) or 1,280 (EfficientNet-B0).
+The image model gives 256 numbers (Baseline CNN), 512 (ResNet-18), 768 (ConvNeXt-Tiny) or 1,280 (EfficientNet-B0).
 
 **Preparing the details:**
 - **Scaling:** all values are put on a similar scale (age ~60 and QT ~400 would otherwise not be comparable).
@@ -210,7 +222,7 @@ Both parts are trained **together**, so the model learns how to combine "what th
 | Term | Meaning |
 |---|---|
 | **Parameter** | One number inside the model that is adjusted during training (millions of them) |
-| **Batch** | A small group of ECGs shown together (we use 32) |
+| **Batch** | A small group of ECGs shown together (we use 32; 16 for ConvNeXt-Tiny) |
 | **Epoch** | One full pass over all training ECGs (we use up to 25–30) |
 | **Loss** | A score of how wrong the guesses are – training tries to make it smaller |
 | **Learning rate** | How big each adjustment is. Too big: unstable. Too small: very slow |

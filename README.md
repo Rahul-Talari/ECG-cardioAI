@@ -8,7 +8,7 @@
 ![Colab](https://img.shields.io/badge/Trained%20on-Google%20Colab-F9AB00?logo=googlecolab&logoColor=white)
 ![Data](https://img.shields.io/badge/Data-PTB--XL%20(CC%20BY%204.0)-2E7D32)
 
-ECG-cardioAI classifies a **12-lead ECG report image** into one of four cardiac classes. The image can be used alone or together with **12 patient attributes**. Three convolutional backbones are trained and compared in two configurations each, and an interactive **Streamlit** web application serves the trained models.
+ECG-cardioAI classifies a **12-lead ECG report image** into one of four cardiac classes. The image can be used alone or together with **12 patient attributes**. Four convolutional backbones are trained and compared in two configurations each, and an interactive **Streamlit** web application serves the trained models.
 
 | Class | Description |
 |---|---|
@@ -40,10 +40,10 @@ ECG-cardioAI classifies a **12-lead ECG report image** into one of four cardiac 
 
 | | |
 |---|---|
-| **Best model** | ResNet-18, image only |
-| **Test accuracy** | **91.1 %** on 1,002 ECGs from patients never seen in training |
-| **Macro F1** | **0.754** (all 4 classes weighted equally) |
-| **Inference** | 34–45 ms per ECG on a laptop CPU, no GPU required |
+| **Best model** | ConvNeXt-Tiny, image + attributes (practically tied with the much smaller ResNet-18, image only) |
+| **Test accuracy** | **91.6 %** on 1,002 ECGs from patients never seen in training |
+| **Macro F1** | **0.755** (ResNet-18: 0.754; all 4 classes weighted equally) |
+| **Inference** | About 110 ms per ECG on a laptop CPU (34–45 ms for the other models), no GPU required |
 | **Data** | 10,336 ECGs from PTB-XL + PTB-XL+, open data only |
 
 ---
@@ -89,7 +89,7 @@ A logistic-regression model trained on the attributes alone is the reference bas
 | Baseline CNN | Trained from scratch | 0.4 M |
 | ResNet-18 | ImageNet-pretrained | 11.2 M |
 | EfficientNet-B0 | ImageNet-pretrained | 4.2 M |
-| ConvNeXt-Tiny *(added later, results pending)* | ImageNet-pretrained | 27.9 M |
+| ConvNeXt-Tiny | ImageNet-pretrained | 27.9 M |
 
 **Training configuration**
 
@@ -110,8 +110,10 @@ Each model was evaluated once on the held-out test set (fold 10, 1,002 ECGs).
 
 | Model | Version | Accuracy | Macro F1 | F1 (MI) | Parameters | CPU time / ECG |
 |---|---|---|---|---|---|---|
-| **ResNet-18** | **A: image** | **91.1 %** | **0.754** | 0.49 | 11.2 M | 38 ms |
+| **ConvNeXt-Tiny** | **B: image + attributes** | **91.6 %** | **0.755** | 0.48 | 27.9 M | 109 ms |
+| ResNet-18 | A: image | 91.1 % | 0.754 | 0.49 | 11.2 M | 38 ms |
 | ResNet-18 | B: image + attributes | 90.6 % | 0.752 | 0.50 | 11.3 M | 36 ms |
+| ConvNeXt-Tiny | A: image | 91.6 % | 0.741 | 0.41 | 27.9 M | 111 ms |
 | EfficientNet-B0 | B: image + attributes | 90.4 % | 0.734 | 0.47 | 4.2 M | 45 ms |
 | EfficientNet-B0 | A: image | 89.5 % | 0.718 | 0.45 | 4.2 M | 44 ms |
 | Baseline CNN | A: image | 86.4 % | 0.660 | 0.39 | 0.4 M | 34 ms |
@@ -120,22 +122,22 @@ Each model was evaluated once on the held-out test set (fold 10, 1,002 ECGs).
 
 <p align="center">
   <img src="project_submission_docs/figures/readme_results.png" width="95%" alt="Macro F1 per model and confusion matrix of the best model">
-  <br><em>Left: test macro F1 of every model. Right: confusion matrix of the best model (ResNet-18, version A).</em>
+  <br><em>Left: test macro F1 of every model. Right: confusion matrix of the best model (ConvNeXt-Tiny, version B).</em>
 </p>
 
 **Key findings**
 
 1. **The ECG image carries most of the information.** Every image model clearly outperforms the attributes-only baseline (macro F1 0.46).
-2. **ResNet-18 performs best.** EfficientNet-B0 comes close with less than half the parameters.
-3. **Patient attributes add no clear gain** (B ≈ A). Heart rate, intervals and axes are already visible in the image.
-4. **Recent MI is the hardest class** (F1 ≈ 0.4–0.5). It has only 21 test cases, and the models often confuse it with old infarction (HMI).
-5. **All models run well on a CPU:** 34–45 ms per ECG on a standard laptop.
+2. **ConvNeXt-Tiny and ResNet-18 are practically tied at the top** (0.755 and 0.754). ResNet-18 has 2.5 times fewer parameters and is about three times faster, so it is the better choice for modest hardware.
+3. **Patient attributes add no clear gain.** Version B beats version A for two of the four models; the average change is only +0.007. Heart rate, intervals and axes are already visible in the image.
+4. **Recent MI is the hardest class** (F1 ≈ 0.4–0.5). It has only 21 test cases, and the models often confuse it with old infarction (HMI). ConvNeXt-Tiny B finds 13 of the 21 cases (ResNet-18 A: 9), but only 39 % of its MI predictions are correct (ResNet-18 A: 56 %).
+5. **All models run on a CPU:** about 110 ms per ECG for ConvNeXt-Tiny and 34–45 ms for the others on a standard laptop.
 
 ---
 
 ## Web application
 
-The Streamlit app in [project_web_app/](project_web_app/) runs all six trained models on a CPU.
+The Streamlit app in [project_web_app/](project_web_app/) runs all eight trained models on a CPU.
 
 - **Predict:** select a model and version (the app preselects the best model). Upload an ECG image or load a random test example, then enter the patient attributes. The app shows the predicted class and the probability of each class. For test examples, it also shows whether the prediction matches the cardiologists' label.
 - **Model performance:** headline metrics, version A vs B comparison, per-class scores, accuracy vs model size, a full results table, and each model's confusion matrix and training curve.
@@ -166,7 +168,7 @@ The app has a **light and a dark mode**. It follows the computer's setting and c
   <br><em>Dark mode</em>
 </p>
 
-The app reads trained models from `runs/`. To use another location, set the `ECG_RUNS_DIR` environment variable. The app listens on localhost only.
+The app reads trained models from `runs/`. On the first start it downloads missing models from Google Drive (about 350 MB). To use another location, set the `ECG_RUNS_DIR` environment variable. The app listens on localhost only.
 
 ---
 
@@ -185,8 +187,8 @@ pip install torch torchvision pandas numpy pillow scikit-learn \
 
 1. In [Colab](https://colab.research.google.com), open **File → Open notebook → GitHub** and enter `Rahul-Talari/ECG-cardioAI`.
 2. Run `00_data_preparation.ipynb` once (CPU, about 5 min). It downloads, labels and renders the data, and stores the result in Google Drive under `MyDrive/ECG-cardioAI/prepared/`.
-3. Select **Runtime → Change runtime type → T4 GPU** and run the model notebooks `01`–`03` and `05`. A checkpoint is saved to Drive after every epoch. If the session disconnects, run all cells again to resume.
-4. Run `04_model_comparison.ipynb` to compare all models.
+3. Select **Runtime → Change runtime type → T4 GPU** and run the model notebooks `01`–`04`. A checkpoint is saved to Drive after every epoch. If the session disconnects, run all cells again to resume.
+4. Run `05_model_comparison.ipynb` to compare all models.
 
 | Notebook | Purpose | Colab |
 |---|---|---|
@@ -194,14 +196,14 @@ pip install torch torchvision pandas numpy pillow scikit-learn \
 | `01_baseline_cnn` | Baseline CNN trained from scratch | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/01_baseline_cnn.ipynb) |
 | `02_resnet18` | Pretrained ResNet-18 | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/02_resnet18.ipynb) |
 | `03_efficientnet_b0` | Pretrained EfficientNet-B0 | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/03_efficientnet_b0.ipynb) |
-| `05_convnext_tiny` | Pretrained ConvNeXt-Tiny | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/05_convnext_tiny.ipynb) |
-| `04_model_comparison` | Side-by-side comparison and attributes-only baseline (run last) | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/04_model_comparison.ipynb) |
+| `04_convnext_tiny` | Pretrained ConvNeXt-Tiny | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/04_convnext_tiny.ipynb) |
+| `05_model_comparison` | Side-by-side comparison and attributes-only baseline (run last) | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/05_model_comparison.ipynb) |
 
 ### Option 2: Local machine
 
 ```bash
 python3 download_dataset.py                    # PTB-XL + PTB-XL+ into ./dataset
-jupyter notebook project_trained_notebooks/    # run 00, 01–03, 05, then 04
+jupyter notebook project_trained_notebooks/    # run 00, 01–04, then 05
 ```
 
 Outside Colab, the notebooks use `dataset/prepared/` and `runs/` in the repository. Training on a CPU takes several hours per model, so an NVIDIA GPU is recommended.
@@ -220,7 +222,7 @@ streamlit run project_web_app/app.py           # http://localhost:8501
 ECG-cardioAI/
 ├── download_dataset.py              Download PTB-XL + PTB-XL+ (SHA-256 checked)
 ├── dataset/                         Raw data and the prepared table
-├── project_trained_notebooks/       All code: 00 data · 01–03, 05 training · 04 comparison
+├── project_trained_notebooks/       All code: 00 data · 01–04 training · 05 comparison
 ├── project_web_app/                 Streamlit application
 ├── runs/                            Trained models and metrics (not in git)
 ├── project_notes_for_understanding/ Planning notes

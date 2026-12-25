@@ -9,7 +9,7 @@
 
 **Approach:** first list all possible models, then filter them with clear rules, then select the models to train.
 
-> Model sizes are standard published figures (with the 1,000-class ImageNet output). As used in this project, without that output: ResNet-18 11.2M, EfficientNet-B0 4.2M, Baseline CNN 0.4M.
+> Model sizes are standard published figures (with the 1,000-class ImageNet output). As used in this project, without that output: ConvNeXt-Tiny 27.9M, ResNet-18 11.2M, EfficientNet-B0 4.2M, Baseline CNN 0.4M.
 
 ---
 
@@ -87,12 +87,12 @@
 |---|---|---|
 | ✅ **Train** | Baseline CNN | Built from scratch; shows what a simple model can learn from our images alone |
 | ✅ **Train** | ResNet-18, EfficientNet-B0 | Pass all 3 rules; modern, accurate and light – the strongest choices |
-| 🆕 **Added later** | ConvNeXt-Tiny | Modern (2022) model, added on 2026-12-25 to compare with a newer design. It is heavy (27.9M) and may overfit on our data size (rules 1 and 2) – the test will show; not trained yet |
+| 🆕 **Added later** | ConvNeXt-Tiny | Modern (2022) model, added on 2026-12-25 to compare with a newer design. It is heavy (27.9M; rules 1 and 2). Result: highest score (0.755), but practically tied with the much smaller ResNet-18 (0.754) |
 | 📊 **Comparison baseline** | Patient details only (Logistic Regression) | Not an image model (rule 3), but shows how much the ECG image adds |
 | 🟡 **Optional** | MobileNetV2 / V3, ShuffleNetV2 | Pass all 3 rules, but EfficientNet-B0 already covers the "light model" point |
 | 🟡 **Optional** | DenseNet-121 | Passes rules 2 and 3; uses a lot of GPU memory (rule 1) |
 | 🟡 **Optional** | Deep features + SVM / KNN / Random Forest | Idea from the Word report; can be tried later on features from the trained models |
-| ❌ **Dropped** | AlexNet, SqueezeNet | Were in the Review-0 slides; dropped to keep 3 models. AlexNet is large (61M) and older; SqueezeNet is tiny but less accurate – ResNet-18 and EfficientNet-B0 do both jobs better |
+| ❌ **Dropped** | AlexNet, SqueezeNet | Were in the Review-0 slides; dropped to keep the project small. AlexNet is large (61M) and older; SqueezeNet is tiny but less accurate – ResNet-18 and EfficientNet-B0 do both jobs better |
 | ❌ **Dropped** | VGG-16 | Fails rules 1 and 2: very large (138M), overfits on our data size |
 | ❌ **Dropped** | Inception-v3 | Fails rule 1: needs larger 299 px images, slower to train |
 | ❌ **Dropped** | GoogLeNet | Passes the rules, but older and no gain over ResNet-18 |
@@ -107,7 +107,7 @@
 - **Version A** – image only
 - **Version B** – image + patient details
 
-3 models × 2 versions = **6 training runs** (done), plus 2 for ConvNeXt-Tiny (still to do).
+4 models × 2 versions = **8 training runs** (all done).
 
 [↑ Back to index](#index)
 
@@ -142,8 +142,8 @@
 ---
 
 ## Summary
-15+ candidate models were reviewed against 3 rules; we trained 3 models – a Baseline CNN built from scratch plus the 2 strongest modern ones (ResNet-18, EfficientNet-B0) – each with and without patient details, on Google Colab.
+15+ candidate models were reviewed against 3 rules; we trained 4 models – a Baseline CNN built from scratch, the 2 strongest light ones (ResNet-18, EfficientNet-B0) and the newer, larger ConvNeXt-Tiny – each with and without patient details, on Google Colab.
 
-**Outcome:** ResNet-18 was best (test macro F1 0.754, accuracy 91.1%); EfficientNet-B0 came close (0.734) with 2.7× fewer parameters; the Baseline CNN reached 0.660. Full results: [README](../README.md#results).
+**Outcome:** ConvNeXt-Tiny with patient details scored highest (test macro F1 0.755, accuracy 91.6%), but ResNet-18 with the image only is practically equal (0.754, 91.1%), 2.5× smaller and about 3× faster. EfficientNet-B0 reached 0.734 with only 4.2M parameters; the Baseline CNN reached 0.660. Full results: [README](../README.md#results).
 
 [↑ Back to index](#index)

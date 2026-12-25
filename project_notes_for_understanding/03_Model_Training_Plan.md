@@ -27,9 +27,9 @@
 ## 1. Model Architecture – Multimodal Fusion
 
 ```
-ECG image  ---> Image model (CNN / ResNet / EfficientNet) -------+
-                                                                +--> Combine --> AH / MI / HMI / NP
-Patient details ---> Small network -----------------------------+
+ECG image  ---> Image model (CNN / ResNet / EfficientNet / ConvNeXt) --+
+                                                                      +--> Combine --> AH / MI / HMI / NP
+Patient details ---> Small network -----------------------------------+
 (age, sex, height, weight, heart rate, intervals)
 ```
 
@@ -48,8 +48,9 @@ Patient details ---> Small network -----------------------------+
 | Baseline CNN | Built from scratch | ~0.4M parameters | Shows what a simple model can do |
 | ResNet-18 | Pretrained (transfer learning) | ~11.2M parameters | Modern standard, strong and reliable |
 | EfficientNet-B0 | Pretrained (transfer learning) | ~4.2M parameters | Accurate and light – strengthens the "modest hardware" argument |
+| ConvNeXt-Tiny (added later) | Pretrained (transfer learning) | ~27.9M parameters | Newer (2022) and larger design, to compare with ResNet-18 |
 
-> AlexNet and SqueezeNet (in the Review-0 slides) were dropped to keep 3 models – see [02_Model_Research_and_Selection.md](02_Model_Research_and_Selection.md).
+> AlexNet and SqueezeNet (in the Review-0 slides) were dropped – see [02_Model_Research_and_Selection.md](02_Model_Research_and_Selection.md).
 
 > **Pretrained** = the model already learned general image features from millions of photos (ImageNet); we adapt it to ECG images.
 
@@ -135,6 +136,6 @@ If **B scores higher than A**, the patient details improve prediction.
 ## Summary
 Each model learns from the ECG image and the patient details together; an image-only version is also trained to show how much the details help.
 
-**Status:** training finished on Google Colab. Best: ResNet-18, image only (test macro F1 0.754, accuracy 91.1%). Version B (with details) gave no clear gain over version A. Full results: [README](../README.md#results).
+**Status:** training finished on Google Colab. Best: ConvNeXt-Tiny, image + details (test macro F1 0.755, accuracy 91.6%), practically tied with ResNet-18, image only (0.754, 91.1%). Version B (with details) gave no clear gain over version A: better for 2 of 4 models, +0.007 on average. Full results: [README](../README.md#results).
 
 [↑ Back to index](#index)
