@@ -164,6 +164,7 @@ Its building block (**MBConv**) uses tricks to save computation:
 | Baseline CNN | – | No | 0.4M | Simple stacked blocks | Simple reference (from scratch) |
 | ResNet-18 | 2015 | Yes | 11M | Skip connections | Modern standard |
 | EfficientNet-B0 | 2019 | Yes | 4M | Balanced scaling, MBConv | Accurate and light |
+| ConvNeXt-Tiny (added later, not trained yet) | 2022 | Yes | 28M | ResNet updated with Transformer ideas, 7×7 filters | Newest, largest model |
 
 > AlexNet and SqueezeNet (in the Review-0 slides) were dropped to keep 3 models.
 

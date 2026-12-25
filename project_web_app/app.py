@@ -12,26 +12,19 @@ e.g. a copy of ECG-cardioAI/runs downloaded from Google Drive).
 
 import json
 import os
-import sys
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
+import streamlit as st
+import torch
+from PIL import Image
+
+import performance  # the "Model performance" tab, project_web_app/performance.py
+from ecg_model import (CLASSES, DISPLAY_NAMES, MODEL_NAMES, PATIENT_FEATURES, image_path,
+                       image_transform, load_run)  # project_web_app/ecg_model.py
+
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
-
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import streamlit as st  # noqa: E402
-import torch  # noqa: E402
-from PIL import Image  # noqa: E402
-
-from ecg_cardioai import config  # noqa: E402
-from ecg_cardioai.data import image_transform  # noqa: E402
-from ecg_cardioai.ecg_image import image_path  # noqa: E402
-from ecg_cardioai.evaluation import load_run  # noqa: E402
-from ecg_cardioai.models import DISPLAY_NAMES, MODEL_NAMES  # noqa: E402
-
-import performance  # noqa: E402  (the "Model performance" tab, project_web_app/performance.py)
-
 RUNS_DIR = Path(os.environ.get("ECG_RUNS_DIR", ROOT / "runs"))
 PREPARED_DIR = ROOT / "dataset" / "prepared"
 DEVICE = torch.device("cpu")  # prediction needs very little computing power
@@ -161,7 +154,7 @@ head_r.markdown("<div class='disclaimer'>⚠️ Research and education project o
 
 runs = find_runs()
 if not runs:
-    st.error(f"No trained models found in `{RUNS_DIR}`. Train a model first (notebooks 01–03), "
+    st.error(f"No trained models found in `{RUNS_DIR}`. Train a model first (notebooks 01–03, 05), "
              "or set `ECG_RUNS_DIR` to a folder with trained runs.")
     st.stop()
 table = get_table()
@@ -182,7 +175,7 @@ with st.sidebar:
     st.divider()
     st.markdown("<div class='section'>Try an example</div>", unsafe_allow_html=True)
     if table is not None:
-        example_class = st.segmented_control("Class", config.CLASSES, default="MI",
+        example_class = st.segmented_control("Class", CLASSES, default="MI",
                                              label_visibility="collapsed") or "MI"
         st.caption(f"{example_class} – {CLASS_INFO[example_class][0]}. Test-set ECGs: "
                    "patients the models never saw during training.")
@@ -235,7 +228,7 @@ with tab_predict:
             default = {} if key in st.session_state else {"value": None}
             value = col.number_input(label, min_value=lo, max_value=hi, step=step, key=key,
                                      placeholder="unknown", disabled=not uses_details,
-                                     help=config.PATIENT_FEATURES[name][3], **default)
+                                     help=PATIENT_FEATURES[name][3], **default)
             details[name] = np.nan if value is None else float(value)
 
         c = st.columns(4)
@@ -256,7 +249,7 @@ with tab_predict:
                         unsafe_allow_html=True)
         else:
             probs = predict(model, cfg, scaler, image, details)
-            best = config.CLASSES[int(probs.argmax())]
+            best = CLASSES[int(probs.argmax())]
             color = CLASS_COLORS[best]
             st.markdown(
                 f"<div class='pred-class'><span class='swatch' style='background:{color}'></span>{best} · {CLASS_INFO[best][0]}</div>"
@@ -267,7 +260,7 @@ with tab_predict:
                 f"<div class='bar-row'><div class='bar-name'>{cls} · {CLASS_INFO[cls][0]}</div>"
                 f"<div class='bar-track'><div class='bar-fill' style='width:{p * 100:.1f}%;background:{CLASS_COLORS[cls]}'></div></div>"
                 f"<div class='bar-pct'>{p:.1%}</div></div>"
-                for cls, p in sorted(zip(config.CLASSES, probs), key=lambda t: -t[1]))
+                for cls, p in sorted(zip(CLASSES, probs), key=lambda t: -t[1]))
             st.markdown(bars, unsafe_allow_html=True)
             if true_label is not None:
                 ok = true_label == best

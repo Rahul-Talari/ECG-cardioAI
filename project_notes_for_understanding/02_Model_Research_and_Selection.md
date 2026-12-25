@@ -87,6 +87,7 @@
 |---|---|---|
 | ✅ **Train** | Baseline CNN | Built from scratch; shows what a simple model can learn from our images alone |
 | ✅ **Train** | ResNet-18, EfficientNet-B0 | Pass all 3 rules; modern, accurate and light – the strongest choices |
+| 🆕 **Added later** | ConvNeXt-Tiny | Modern (2022) model, added on 2026-12-25 to compare with a newer design. It is heavy (27.9M) and may overfit on our data size (rules 1 and 2) – the test will show; not trained yet |
 | 📊 **Comparison baseline** | Patient details only (Logistic Regression) | Not an image model (rule 3), but shows how much the ECG image adds |
 | 🟡 **Optional** | MobileNetV2 / V3, ShuffleNetV2 | Pass all 3 rules, but EfficientNet-B0 already covers the "light model" point |
 | 🟡 **Optional** | DenseNet-121 | Passes rules 2 and 3; uses a lot of GPU memory (rule 1) |
@@ -95,18 +96,18 @@
 | ❌ **Dropped** | VGG-16 | Fails rules 1 and 2: very large (138M), overfits on our data size |
 | ❌ **Dropped** | Inception-v3 | Fails rule 1: needs larger 299 px images, slower to train |
 | ❌ **Dropped** | GoogLeNet | Passes the rules, but older and no gain over ResNet-18 |
-| ❌ **Dropped** | ViT / Swin / ConvNeXt | Fail rules 1 and 2: heavy, need much more data |
+| ❌ **Dropped** | ViT / Swin | Fail rules 1 and 2: heavy, need much more data |
 | ❌ **Dropped** | ResNet-50 | Fails rule 2: more overfitting risk, no real gain over ResNet-18 with this little data |
 | ❌ **Out of scope** | 1D CNN / ResNet1D / InceptionTime | Fail rule 3: use the raw signal, not ECG images |
 
-**Order of work:** Baseline CNN → ResNet-18 → EfficientNet-B0
+**Order of work:** Baseline CNN → ResNet-18 → EfficientNet-B0 → ConvNeXt-Tiny (added later)
 (start simple and fast, so any data or code problem shows up early)
 
 **Each selected model is trained twice:**
 - **Version A** – image only
 - **Version B** – image + patient details
 
-3 models × 2 versions = **6 training runs**.
+3 models × 2 versions = **6 training runs** (done), plus 2 for ConvNeXt-Tiny (still to do).
 
 [↑ Back to index](#index)
 
@@ -126,7 +127,7 @@
 | 2 | Save progress after every epoch and resume from the last save | Training continues safely even after a disconnect |
 | 3 | Prepare the data once (2–3 min download + 1 min drawing) and keep only the small result (~100 MB) in Drive | Fast start for every session, little Drive space used |
 | 4 | Draw the ECG images once and store them in Drive as one zip | Images load in seconds instead of being redrawn |
-| 5 | Keep shared code in the project repo; each notebook loads it in its first cell | All notebooks use the same, consistent code |
+| 5 | Keep all code inside the notebooks (section 2 of each notebook) | Each notebook can be read and run on its own |
 
 **Every notebook starts the same way:**
 1. Connect Google Drive

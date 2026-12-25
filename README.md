@@ -89,6 +89,7 @@ A logistic-regression model trained on the attributes alone is the reference bas
 | Baseline CNN | Trained from scratch | 0.4 M |
 | ResNet-18 | ImageNet-pretrained | 11.2 M |
 | EfficientNet-B0 | ImageNet-pretrained | 4.2 M |
+| ConvNeXt-Tiny *(added later, results pending)* | ImageNet-pretrained | 27.9 M |
 
 **Training configuration**
 
@@ -184,22 +185,23 @@ pip install torch torchvision pandas numpy pillow scikit-learn \
 
 1. In [Colab](https://colab.research.google.com), open **File → Open notebook → GitHub** and enter `Rahul-Talari/ECG-cardioAI`.
 2. Run `00_data_preparation.ipynb` once (CPU, about 5 min). It downloads, labels and renders the data, and stores the result in Google Drive under `MyDrive/ECG-cardioAI/prepared/`.
-3. Select **Runtime → Change runtime type → T4 GPU** and run the model notebooks `01`–`03`. A checkpoint is saved to Drive after every epoch. If the session disconnects, run all cells again to resume.
+3. Select **Runtime → Change runtime type → T4 GPU** and run the model notebooks `01`–`03` and `05`. A checkpoint is saved to Drive after every epoch. If the session disconnects, run all cells again to resume.
 4. Run `04_model_comparison.ipynb` to compare all models.
 
-| Notebook | Purpose |
-|---|---|
-| `00_data_preparation` | Download, labelling, split, patient attributes, image rendering |
-| `01_baseline_cnn` | Baseline CNN trained from scratch |
-| `02_resnet18` | Pretrained ResNet-18 |
-| `03_efficientnet_b0` | Pretrained EfficientNet-B0 |
-| `04_model_comparison` | Side-by-side comparison and attributes-only baseline |
+| Notebook | Purpose | Colab |
+|---|---|---|
+| `00_data_preparation` | Download, labelling, split, patient attributes, image rendering | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/00_data_preparation.ipynb) |
+| `01_baseline_cnn` | Baseline CNN trained from scratch | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/01_baseline_cnn.ipynb) |
+| `02_resnet18` | Pretrained ResNet-18 | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/02_resnet18.ipynb) |
+| `03_efficientnet_b0` | Pretrained EfficientNet-B0 | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/03_efficientnet_b0.ipynb) |
+| `05_convnext_tiny` | Pretrained ConvNeXt-Tiny | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/05_convnext_tiny.ipynb) |
+| `04_model_comparison` | Side-by-side comparison and attributes-only baseline (run last) | [Open](https://colab.research.google.com/github/Rahul-Talari/ECG-cardioAI/blob/main/project_trained_notebooks/04_model_comparison.ipynb) |
 
 ### Option 2: Local machine
 
 ```bash
 python3 download_dataset.py                    # PTB-XL + PTB-XL+ into ./dataset
-jupyter notebook project_trained_notebooks/    # run 00, 01–03, 04 in order
+jupyter notebook project_trained_notebooks/    # run 00, 01–03, 05, then 04
 ```
 
 Outside Colab, the notebooks use `dataset/prepared/` and `runs/` in the repository. Training on a CPU takes several hours per model, so an NVIDIA GPU is recommended.
@@ -218,8 +220,7 @@ streamlit run project_web_app/app.py           # http://localhost:8501
 ECG-cardioAI/
 ├── download_dataset.py              Download PTB-XL + PTB-XL+ (SHA-256 checked)
 ├── dataset/                         Raw data and the prepared table
-├── src/ecg_cardioai/                Shared code: labels, images, models, training
-├── project_trained_notebooks/       00 data · 01–03 training · 04 comparison
+├── project_trained_notebooks/       All code: 00 data · 01–03, 05 training · 04 comparison
 ├── project_web_app/                 Streamlit application
 ├── runs/                            Trained models and metrics (not in git)
 ├── project_notes_for_understanding/ Planning notes
@@ -254,3 +255,4 @@ Further background is in [project_notes_for_understanding/](project_notes_for_un
 - Goldberger, A. L., et al. (2000). PhysioBank, PhysioToolkit, and PhysioNet. *Circulation*, 101(23), e215–e220.
 - He, K., Zhang, X., Ren, S., & Sun, J. (2016). Deep residual learning for image recognition. *CVPR*.
 - Tan, M., & Le, Q. V. (2019). EfficientNet: Rethinking model scaling for convolutional neural networks. *ICML*.
+- Liu, Z., Mao, H., Wu, C.-Y., et al. (2022). A ConvNet for the 2020s. *CVPR*.

@@ -8,8 +8,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from ecg_cardioai import config
-from ecg_cardioai.models import DISPLAY_NAMES
+from ecg_model import CLASS_NAMES, CLASSES, DISPLAY_NAMES
 
 NAMES = {**DISPLAY_NAMES, "details_only": "Details only (no image)"}
 VERSION_SHORT = {"A (image only)": "A · image only", "B (image + details)": "B · image + details",
@@ -87,7 +86,7 @@ def results_table(results):
         rows.append({
             "Model": r["name"], "Version": r["vshort"],
             "Macro F1": r["macro_f1"], "Accuracy": r["accuracy"],
-            **{f"F1 {c}": pc[c]["f1-score"] for c in config.CLASSES},
+            **{f"F1 {c}": pc[c]["f1-score"] for c in CLASSES},
             "MI recall": pc["MI"]["recall"] * 100,
             "Parameters (M)": r["parameters_millions"] if r["model"] != "details_only" else np.nan,
             "CPU ms / ECG": r.get("cpu_ms_per_image") or np.nan,
@@ -137,8 +136,8 @@ def insights(results):
     np.fill_diagonal(off, 0)
     t, p = np.unravel_index(off.argmax(), off.shape)
     if off[t, p] > 0:
-        notes.append(f"🔀 **Most common mistake** (best model): **{config.CLASSES[t]}** predicted as "
-                     f"**{config.CLASSES[p]}** – {off[t, p]} ECGs.")
+        notes.append(f"🔀 **Most common mistake** (best model): **{CLASSES[t]}** predicted as "
+                     f"**{CLASSES[p]}** – {off[t, p]} ECGs.")
 
     sized = [r for r in image_runs if r.get("parameters_millions")]
     close = [r for r in sized if r["macro_f1"] >= best["macro_f1"] - 0.03]
@@ -186,13 +185,13 @@ def chart_macro_f1(df, baseline, pal):
 
 
 def chart_class_f1(df, pal):
-    long = df.melt(id_vars=["Model", "Version"], value_vars=[f"F1 {c}" for c in config.CLASSES],
+    long = df.melt(id_vars=["Model", "Version"], value_vars=[f"F1 {c}" for c in CLASSES],
                    var_name="Class", value_name="F1")
     long["Class"] = long["Class"].str.replace("F1 ", "")
     long["Row"] = long["Model"] + " – " + long["Version"]
     rows = (df["Model"] + " – " + df["Version"]).tolist()
     base = alt.Chart(long).encode(
-        x=alt.X("Class:N", sort=config.CLASSES, title=None, axis=alt.Axis(orient="top", labelAngle=0)),
+        x=alt.X("Class:N", sort=CLASSES, title=None, axis=alt.Axis(orient="top", labelAngle=0)),
         y=alt.Y("Row:N", sort=rows, title=None, axis=alt.Axis(labelLimit=260)),
     )
     cells = base.mark_rect(cornerRadius=3, stroke=pal["grid"], strokeWidth=1).encode(
@@ -230,16 +229,16 @@ def chart_size(df, pal):
 def chart_confusion(result, pal):
     cm = np.array(result["confusion_matrix"])
     rows = []
-    for i, t in enumerate(config.CLASSES):
+    for i, t in enumerate(CLASSES):
         total = cm[i].sum()
-        for j, p in enumerate(config.CLASSES):
+        for j, p in enumerate(CLASSES):
             rows.append({"True": t, "Predicted": p, "Count": int(cm[i, j]),
                          "Share": cm[i, j] / total if total else 0.0})
     data = pd.DataFrame(rows)
     data["Label"] = data.apply(lambda r: f"{r['Count']}  ({r['Share']:.0%})", axis=1)
     base = alt.Chart(data).encode(
-        x=alt.X("Predicted:N", sort=config.CLASSES, title="Predicted class", axis=alt.Axis(orient="top", labelAngle=0)),
-        y=alt.Y("True:N", sort=config.CLASSES, title="True class (cardiologists)"),
+        x=alt.X("Predicted:N", sort=CLASSES, title="Predicted class", axis=alt.Axis(orient="top", labelAngle=0)),
+        y=alt.Y("True:N", sort=CLASSES, title="True class (cardiologists)"),
     )
     cells = base.mark_rect(cornerRadius=3, stroke=pal["grid"], strokeWidth=1).encode(
         color=alt.Color("Share:Q", scale=alt.Scale(domain=[0, 1], range=pal["seq"]),
@@ -333,7 +332,7 @@ def render(runs_dir):
         shown["CPU ms / ECG"] = shown["CPU ms / ECG"].map(lambda v: "–" if pd.isna(v) else f"{v:.0f}")
         st.dataframe(shown, width="stretch", hide_index=True, height=36 * (len(df) + 1) + 4, column_config={
             **{c: st.column_config.NumberColumn(format="%.3f") for c in
-               ["Macro F1", "Accuracy"] + [f"F1 {c}" for c in config.CLASSES]},
+               ["Macro F1", "Accuracy"] + [f"F1 {c}" for c in CLASSES]},
             "MI recall": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
             "Parameters (M)": st.column_config.TextColumn(),
             "CPU ms / ECG": st.column_config.TextColumn(),
@@ -364,8 +363,8 @@ def render(runs_dir):
                             "means memorising (overfitting). Dotted line: the epoch that was kept.")
                 st.altair_chart(hist_chart, width="stretch")
 
-        per_class = pd.DataFrame(chosen["per_class"]).T.reindex(config.CLASSES)
-        per_class.insert(0, "Class", [f"{c} – {config.CLASS_NAMES[c]}" for c in config.CLASSES])
+        per_class = pd.DataFrame(chosen["per_class"]).T.reindex(CLASSES)
+        per_class.insert(0, "Class", [f"{c} – {CLASS_NAMES[c]}" for c in CLASSES])
         per_class["support"] = per_class["support"].astype(int)
         per_class = per_class.rename(columns={"precision": "Precision", "recall": "Recall",
                                               "f1-score": "F1", "support": "Test ECGs"})
